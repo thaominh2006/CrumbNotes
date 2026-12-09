@@ -1,0 +1,265 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ErrorBox } from "@/components/ErrorBox";
+import { MetaChip } from "@/components/MetaChip";
+import { RecipeContent } from "@/components/RecipeContent";
+import { getRecipeBySlug } from "@/lib/api";
+import {
+  DIFFICULTY_LABELS,
+  ORIGIN_LABELS,
+  UNIT_LABELS,
+  formatMinutesLabel,
+  formatScaledAmount,
+  toIsoDuration,
+} from "@/lib/labels";
+import type { RecipeDetail } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+interface RecipeDetailPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+/**
+ * Tạo metadata SEO và Open Graph động cho trang chi tiết công thức.
+ */
+export async function generateMetadata({
+  params,
+}: RecipeDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await getRecipeBySlug(slug);
+
+  if (!result.ok) {
+    return {
+      title: result.isNotFound
+        ? "Không tìm thấy công thức"
+        : "Chi tiết công thức",
+    };
+  }
+
+  const recipe = result.data;
+  const description =
+    recipe.description?.trim() ||
+    `Hướng dẫn làm ${recipe.title} chi tiết từng bước tại Crumb Notes.`;
+
+  return {
+    title: {
+      absolute: `${recipe.title} | Crumb Notes`,
+    },
+    description,
+    openGraph: {
+      title: `${recipe.title} | Crumb Notes`,
+      description,
+      type: "article",
+      images: recipe.thumbnailUrl
+        ? [{ url: recipe.thumbnailUrl, alt: recipe.title }]
+        : undefined,
+    },
+  };
+}
+
+function buildRecipeJsonLd(recipe: RecipeDetail): string {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    name: recipe.title,
+    ...(recipe.description ? { description: recipe.description } : {}),
+    ...(recipe.thumbnailUrl ? { image: [recipe.thumbnailUrl] } : {}),
+    prepTime: toIsoDuration(recipe.prepMinutes),
+    cookTime: toIsoDuration(recipe.bakeMinutes),
+    totalTime: toIsoDuration(recipe.totalMinutes),
+    recipeYield: `${recipe.baseServings} khẩu phần`,
+    ...(recipe.categories.length > 0
+      ? {
+          recipeCategory: recipe.categories
+            .map((category) => category.name)
+            .join(", "),
+        }
+      : {}),
+    ...(recipe.tagNames.length > 0
+      ? { keywords: recipe.tagNames.join(", ") }
+      : {}),
+    recipeIngredient: recipe.ingredients.map((item) => {
+      const amount = formatScaledAmount(
+        item.amount,
+        recipe.baseServings,
+        recipe.baseServings
+      );
+      const unit = UNIT_LABELS[item.unit];
+      const notePart = item.note ? ` (${item.note})` : "";
+      return `${amount} ${unit} ${item.ingredientName}${notePart}`;
+    }),
+    recipeInstructions: recipe.steps.map((step) => ({
+      "@type": "HowToStep",
+      position: step.stepOrder,
+      text: step.content,
+      ...(step.imageUrl ? { image: step.imageUrl } : {}),
+    })),
+  };
+
+  return JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+}
+
+/**
+ * Trang chi tiết công thức làm bánh với khẩu phần quy đổi, video và các bước thực hiện.
+ */
+export default async function RecipeDetailPage({
+  params,
+}: RecipeDetailPageProps) {
+  const { slug } = await params;
+  const result = await getRecipeBySlug(slug);
+
+  if (!result.ok) {
+    if (result.isNotFound) {
+      notFound();
+    }
+
+    return (
+      <div className="mx-auto w-full max-w-4xl px-4 py-10">
+        <ErrorBox
+          title="Không thể tải công thức"
+          message={result.message}
+          actionHref="/cong-thuc"
+          actionLabel="Quay lại danh sách công thức"
+        />
+      </div>
+    );
+  }
+
+  const recipe = result.data;
+  const initialLetter = recipe.title.trim().charAt(0).toUpperCase() || "C";
+  const safeJsonLd = buildRecipeJsonLd(recipe);
+
+  return (
+    <article className="mx-auto w-full max-w-4xl px-4 py-8 sm:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd }}
+      />
+
+      <nav aria-label="Đường dẫn" className="mb-6 flex flex-wrap items-center gap-2 text-base text-[#5c4638]">
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] items-center rounded-lg px-2 hover:text-[#8b3e13] hover:underline"
+        >
+          Trang chủ
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link
+          href="/cong-thuc"
+          className="inline-flex min-h-[44px] items-center rounded-lg px-2 hover:text-[#8b3e13] hover:underline"
+        >
+          Công thức
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="font-semibold text-[#2a1e17]">{recipe.title}</span>
+      </nav>
+
+      <header className="space-y-6 rounded-3xl border border-[#e4d4c2] bg-white p-6 shadow-sm sm:p-8">
+        <div>
+          <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#2a1e17] sm:text-4xl">
+            {recipe.title}
+          </h1>
+          {recipe.description ? (
+            <p className="mt-3 text-lg leading-relaxed text-[#5c4638]">
+              {recipe.description}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-[#e4d4c2] bg-[#f5ebe0]">
+          {recipe.thumbnailUrl ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={recipe.thumbnailUrl}
+                alt={`Hình ảnh món ${recipe.title}`}
+                loading="lazy"
+                className="aspect-[16/9] w-full object-cover"
+              />
+            </>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex aspect-[16/9] w-full items-center justify-center bg-gradient-to-br from-[#f3dcc4] via-[#e9c49c] to-[#d59d6a]"
+            >
+              <span className="text-6xl font-bold text-[#5c2a0d]">
+                {initialLetter}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <MetaChip label="Xuất xứ:" value={ORIGIN_LABELS[recipe.origin]} />
+          <MetaChip
+            label="Độ khó:"
+            value={DIFFICULTY_LABELS[recipe.difficulty]}
+            tone="accent"
+          />
+          <MetaChip
+            label="Chuẩn bị:"
+            value={formatMinutesLabel(recipe.prepMinutes)}
+          />
+          <MetaChip
+            label="Nướng / chế biến:"
+            value={formatMinutesLabel(recipe.bakeMinutes)}
+          />
+          <MetaChip
+            label="Tổng thời gian:"
+            value={formatMinutesLabel(recipe.totalMinutes)}
+            tone="accent"
+          />
+          <MetaChip
+            label="Khẩu phần gốc:"
+            value={`${recipe.baseServings} khẩu phần`}
+          />
+          <MetaChip
+            label={recipe.needsOven ? "Cần lò nướng" : "Không cần lò nướng"}
+            tone="subtle"
+          />
+        </div>
+
+        {recipe.categories.length > 0 || recipe.tagNames.length > 0 ? (
+          <div className="space-y-3 border-t border-[#f0e3d4] pt-4">
+            {recipe.categories.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-[#5c4638]">
+                  Danh mục:
+                </span>
+                {recipe.categories.map((category) => (
+                  <Link
+                    key={category.id}
+                    href={`/cong-thuc?category=${encodeURIComponent(category.slug)}`}
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-[#cfb89e] bg-[#fdf8f2] px-4 py-1.5 text-sm font-semibold text-[#6f300d] transition-colors hover:border-[#8b3e13] hover:bg-[#f5ebe0]"
+                  >
+                    {category.name}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+
+            {recipe.tagNames.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-[#5c4638]">
+                  Thẻ:
+                </span>
+                {recipe.tagNames.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-lg bg-[#f5ebe0] px-3 py-1 text-sm font-medium text-[#5c4638]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </header>
+
+      <RecipeContent recipe={recipe} />
+    </article>
+  );
+}
