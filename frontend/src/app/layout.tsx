@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
+import { PublicShell } from "@/components/PublicShell";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -34,11 +33,7 @@ export default function RootLayout({
         >
           Bỏ qua đến nội dung chính
         </a>
-        <Header />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <PublicShell>{children}</PublicShell>
       </body>
     </html>
   );

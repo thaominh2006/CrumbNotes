@@ -2,6 +2,8 @@ export type RecipeOrigin = "VIET_NAM" | "QUOC_TE";
 
 export type Difficulty = "EASY" | "MEDIUM" | "HARD";
 
+export type RecipeStatus = "DRAFT" | "PUBLISHED";
+
 export type IngredientUnit =
   | "G"
   | "ML"

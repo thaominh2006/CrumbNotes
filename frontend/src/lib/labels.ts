@@ -1,4 +1,9 @@
-import type { Difficulty, IngredientUnit, RecipeOrigin } from "./types";
+import type {
+  Difficulty,
+  IngredientUnit,
+  RecipeOrigin,
+  RecipeStatus,
+} from "./types";
 
 export const ORIGIN_LABELS: Record<RecipeOrigin, string> = {
   VIET_NAM: "Việt Nam",
@@ -9,6 +14,11 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   EASY: "Dễ",
   MEDIUM: "Trung bình",
   HARD: "Khó",
+};
+
+export const STATUS_LABELS: Record<RecipeStatus, string> = {
+  DRAFT: "Bản nháp",
+  PUBLISHED: "Đã đăng",
 };
 
 export const UNIT_LABELS: Record<IngredientUnit, string> = {
@@ -127,4 +137,41 @@ export function extractYouTubeEmbedUrl(url: string | null | undefined): string |
   } catch {
     return null;
   }
+}
+
+/**
+ * Định dạng chuỗi thời gian ISO từ backend thành dd/MM/yyyy HH:mm theo giờ Việt Nam.
+ */
+export function formatDateTimeVi(value: string | null | undefined): string {
+  if (!value) {
+    return "-";
+  }
+
+  const trimmed = value.trim();
+  const hasExplicitTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
+  if (!hasExplicitTimezone) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(trimmed);
+    if (match) {
+      const [, year, month, day, hour, minute] = match;
+      return `${day}/${month}/${year} ${hour}:${minute}`;
+    }
+  }
+
+  const date = new Date(trimmed);
+  if (Number.isNaN(date.getTime())) {
+    return trimmed;
+  }
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+
+  const byType = new Map(parts.map((part) => [part.type, part.value]));
+  return `${byType.get("day")}/${byType.get("month")}/${byType.get("year")} ${byType.get("hour")}:${byType.get("minute")}`;
 }
