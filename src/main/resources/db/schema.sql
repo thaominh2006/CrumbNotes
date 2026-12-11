@@ -114,3 +114,16 @@ CREATE TABLE recipe_step (
                              UNIQUE KEY uk_step_recipe_order (recipe_id, step_order),
                              CONSTRAINT fk_step_recipe FOREIGN KEY (recipe_id) REFERENCES recipe (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Tai khoan quan tri vien
+CREATE TABLE admin_user (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    role VARCHAR(30) NOT NULL DEFAULT 'ROLE_ADMIN',
+    enabled TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_admin_user_username (username)
+) ENGINE=InnoDB;
