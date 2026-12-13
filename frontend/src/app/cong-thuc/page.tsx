@@ -6,25 +6,151 @@ import { Pagination } from "@/components/Pagination";
 import { RecipeCard } from "@/components/RecipeCard";
 import { SectionTitle } from "@/components/SectionTitle";
 import { getCategories, getRecipes } from "@/lib/api";
+import { buildAbsoluteUrl } from "@/lib/site";
 import type { RecipeSearchQuery } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Danh sách công thức",
-  description:
-    "Tìm kiếm và lọc công thức làm bánh theo danh mục, xuất xứ, độ khó và thời gian thực hiện.",
-};
+type RawSearchParams = Record<string, string | string[] | undefined>;
 
 interface RecipesPageProps {
-  searchParams: Promise<RecipeSearchQuery>;
+  searchParams: Promise<RawSearchParams>;
+}
+
+const DEFAULT_TITLE = "Danh sách công thức";
+const DEFAULT_DESCRIPTION =
+  "Tìm kiếm và lọc công thức làm bánh theo danh mục, xuất xứ, độ khó và thời gian thực hiện.";
+
+function extractFirstParam(
+  rawParams: RawSearchParams,
+  key: keyof RecipeSearchQuery
+): string | undefined {
+  const value = rawParams[key];
+  if (typeof value === "string") {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+  return undefined;
+}
+
+function normalizeRecipeSearchQuery(rawParams: RawSearchParams): RecipeSearchQuery {
+  return {
+    keyword: extractFirstParam(rawParams, "keyword"),
+    category: extractFirstParam(rawParams, "category"),
+    origin: extractFirstParam(rawParams, "origin"),
+    difficulty: extractFirstParam(rawParams, "difficulty"),
+    maxMinutes: extractFirstParam(rawParams, "maxMinutes"),
+    needsOven: extractFirstParam(rawParams, "needsOven"),
+    page: extractFirstParam(rawParams, "page"),
+    size: extractFirstParam(rawParams, "size"),
+  };
+}
+
+/**
+ * Tạo metadata, thẻ canonical và quy tắc robots theo từng tổ hợp tham số lọc.
+ */
+export async function generateMetadata({
+  searchParams,
+}: RecipesPageProps): Promise<Metadata> {
+  const rawParams = await searchParams;
+  const keys = Object.keys(rawParams);
+  const baseCanonical = buildAbsoluteUrl("/cong-thuc");
+
+  if (keys.length === 0) {
+    return {
+      title: DEFAULT_TITLE,
+      description: DEFAULT_DESCRIPTION,
+      alternates: {
+        canonical: baseCanonical,
+      },
+      robots: {
+        index: true,
+        follow: true,
+      },
+    };
+  }
+
+  const onlyCategoryAndOptionalPage = keys.every(
+    (key) => key === "category" || key === "page"
+  );
+  const rawCategory = rawParams.category;
+  const rawPage = rawParams.page;
+
+  const isCategoryValid =
+    typeof rawCategory === "string" && rawCategory.trim().length > 0;
+  const isPageShapeValid =
+    rawPage === undefined ||
+    (typeof rawPage === "string" &&
+      (rawPage.trim() === "" || /^\d+$/.test(rawPage.trim())));
+
+  if (onlyCategoryAndOptionalPage && isCategoryValid && isPageShapeValid) {
+    const categorySlug = rawCategory.trim();
+    const pageNumber =
+      typeof rawPage === "string" && rawPage.trim().length > 0
+        ? Number.parseInt(rawPage.trim(), 10)
+        : 0;
+
+    if (Number.isSafeInteger(pageNumber) && pageNumber >= 0) {
+      const canonicalParams = new URLSearchParams();
+      canonicalParams.set("category", categorySlug);
+      if (pageNumber > 0) {
+        canonicalParams.set("page", String(pageNumber));
+      }
+
+      const categoriesResult = await getCategories();
+      const matchedCategory = categoriesResult.ok
+        ? categoriesResult.data.find((item) => item.slug === categorySlug)
+        : undefined;
+
+      const title = matchedCategory
+        ? pageNumber > 0
+          ? `Công thức ${matchedCategory.name} - Trang ${pageNumber + 1}`
+          : `Công thức ${matchedCategory.name}`
+        : DEFAULT_TITLE;
+      const description =
+        matchedCategory?.description?.trim() ||
+        (matchedCategory
+          ? `Tổng hợp công thức ${matchedCategory.name} dễ làm theo tại Crumb Notes.`
+          : DEFAULT_DESCRIPTION);
+
+      return {
+        title,
+        description,
+        alternates: {
+          canonical: buildAbsoluteUrl(
+            `/cong-thuc?${canonicalParams.toString()}`
+          ),
+        },
+        robots: {
+          index: true,
+          follow: true,
+        },
+      };
+    }
+  }
+
+  // Mọi bộ lọc khác hoặc tham số không hợp lệ đều đặt noindex, follow về canonical gốc.
+  return {
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    alternates: {
+      canonical: baseCanonical,
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
+  };
 }
 
 /**
  * Trang danh sách công thức hỗ trợ lọc, tìm kiếm và phân trang qua tham số URL.
  */
 export default async function RecipesPage({ searchParams }: RecipesPageProps) {
-  const query = await searchParams;
+  const rawParams = await searchParams;
+  const query = normalizeRecipeSearchQuery(rawParams);
 
   const [categoriesResult, recipesResult] = await Promise.all([
     getCategories(),

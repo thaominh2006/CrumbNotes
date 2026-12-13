@@ -1,10 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ErrorBox } from "@/components/ErrorBox";
 import { RecipeCard } from "@/components/RecipeCard";
 import { SectionTitle } from "@/components/SectionTitle";
 import { getCategories, getRecipes } from "@/lib/api";
+import { getSiteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Tạo metadata canonical cho trang chủ Crumb Notes.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    alternates: {
+      canonical: getSiteUrl(),
+    },
+  };
+}
 
 /**
  * Trang chủ Crumb Notes: hero tìm kiếm, danh mục bánh và 6 công thức mới nhất.

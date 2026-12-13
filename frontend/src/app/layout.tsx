@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { PublicShell } from "@/components/PublicShell";
 import { PREFERENCES_INIT_SCRIPT } from "@/lib/reading-preferences";
+import { getMetadataBase } from "@/lib/site";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -12,6 +13,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
+  metadataBase: getMetadataBase(),
   title: {
     default: "Crumb Notes | Công thức làm bánh dễ làm theo",
     template: "%s | Crumb Notes",

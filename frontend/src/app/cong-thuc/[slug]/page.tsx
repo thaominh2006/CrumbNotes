@@ -13,6 +13,7 @@ import {
   formatScaledAmount,
   toIsoDuration,
 } from "@/lib/labels";
+import { buildAbsoluteUrl } from "@/lib/site";
 import type { RecipeDetail } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -42,30 +43,46 @@ export async function generateMetadata({
   const description =
     recipe.description?.trim() ||
     `Hướng dẫn làm ${recipe.title} chi tiết từng bước tại Crumb Notes.`;
+  const canonicalUrl = buildAbsoluteUrl(
+    `/cong-thuc/${encodeURIComponent(recipe.slug)}`
+  );
+  const trimmedThumbnail = recipe.thumbnailUrl?.trim();
+  const absoluteThumbnailUrl = trimmedThumbnail
+    ? buildAbsoluteUrl(trimmedThumbnail)
+    : undefined;
 
   return {
     title: {
       absolute: `${recipe.title} | Crumb Notes`,
     },
     description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: `${recipe.title} | Crumb Notes`,
       description,
+      url: canonicalUrl,
       type: "article",
-      images: recipe.thumbnailUrl
-        ? [{ url: recipe.thumbnailUrl, alt: recipe.title }]
+      images: absoluteThumbnailUrl
+        ? [{ url: absoluteThumbnailUrl, alt: recipe.title }]
         : undefined,
     },
   };
 }
 
 function buildRecipeJsonLd(recipe: RecipeDetail): string {
+  const trimmedThumbnail = recipe.thumbnailUrl?.trim();
+  const absoluteThumbnailUrl = trimmedThumbnail
+    ? buildAbsoluteUrl(trimmedThumbnail)
+    : undefined;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Recipe",
     name: recipe.title,
     ...(recipe.description ? { description: recipe.description } : {}),
-    ...(recipe.thumbnailUrl ? { image: [recipe.thumbnailUrl] } : {}),
+    ...(absoluteThumbnailUrl ? { image: [absoluteThumbnailUrl] } : {}),
     prepTime: toIsoDuration(recipe.prepMinutes),
     cookTime: toIsoDuration(recipe.bakeMinutes),
     totalTime: toIsoDuration(recipe.totalMinutes),
@@ -90,12 +107,17 @@ function buildRecipeJsonLd(recipe: RecipeDetail): string {
       const notePart = item.note ? ` (${item.note})` : "";
       return `${amount} ${unit} ${item.ingredientName}${notePart}`;
     }),
-    recipeInstructions: recipe.steps.map((step) => ({
-      "@type": "HowToStep",
-      position: step.stepOrder,
-      text: step.content,
-      ...(step.imageUrl ? { image: step.imageUrl } : {}),
-    })),
+    recipeInstructions: recipe.steps.map((step) => {
+      const trimmedStepImage = step.imageUrl?.trim();
+      return {
+        "@type": "HowToStep",
+        position: step.stepOrder,
+        text: step.content,
+        ...(trimmedStepImage
+          ? { image: buildAbsoluteUrl(trimmedStepImage) }
+          : {}),
+      };
+    }),
   };
 
   return JSON.stringify(jsonLd).replace(/</g, "\\u003c");
