@@ -1,6 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { CookingMode } from "@/components/CookingMode";
+import type { IngredientGroup } from "@/components/CookingMode";
+import { RunningTimersBar } from "@/components/RunningTimersBar";
+import { StepTimer } from "@/components/StepTimer";
 import {
   UNIT_LABELS,
   extractYouTubeEmbedUrl,
@@ -8,16 +12,16 @@ import {
   formatTimerHint,
 } from "@/lib/labels";
 import type { RecipeDetail, RecipeIngredientLine } from "@/lib/types";
+import { useStepTimers } from "@/lib/use-step-timers";
+import { useWakeLock } from "@/lib/use-wake-lock";
 
 interface RecipeContentProps {
   recipe: RecipeDetail;
 }
 
-interface IngredientGroup {
-  groupName: string | null;
-  items: RecipeIngredientLine[];
-}
-
+/**
+ * Gom nhóm nguyên liệu theo groupName nhưng vẫn giữ nguyên thứ tự ban đầu.
+ */
 function groupIngredients(
   ingredients: RecipeIngredientLine[]
 ): IngredientGroup[] {
@@ -25,53 +29,84 @@ function groupIngredients(
   const groupIndexByName = new Map<string, number>();
 
   for (const item of ingredients) {
-    const normalizedName = item.groupName?.trim() || null;
+    const normalized = item.groupName?.trim() || null;
+    const key = normalized ?? "__DEFAULT__";
+    const existingIndex = groupIndexByName.get(key);
 
-    if (normalizedName === null) {
-      const lastGroup = groups[groups.length - 1];
-      if (lastGroup && lastGroup.groupName === null) {
-        lastGroup.items.push(item);
-      } else {
-        groups.push({ groupName: null, items: [item] });
-      }
-      continue;
-    }
-
-    const existingIndex = groupIndexByName.get(normalizedName);
-    if (existingIndex !== undefined) {
-      groups[existingIndex].items.push(item);
+    if (existingIndex === undefined) {
+      groupIndexByName.set(key, groups.length);
+      groups.push({ groupName: normalized, items: [item] });
     } else {
-      groupIndexByName.set(normalizedName, groups.length);
-      groups.push({ groupName: normalizedName, items: [item] });
+      groups[existingIndex].items.push(item);
     }
   }
 
   return groups;
 }
 
+function scrollToTargetElement(element: HTMLElement | null) {
+  if (!element) {
+    return;
+  }
+  const prefersReduced =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  element.scrollIntoView({
+    behavior: prefersReduced ? "auto" : "smooth",
+    block: "center",
+  });
+}
+
 /**
- * Phần nội dung tương tác của trang chi tiết: điều chỉnh khẩu phần, video và các bước thực hiện.
+ * Phần nội dung tương tác của trang chi tiết công thức:
+ * điều chỉnh khẩu phần, chế độ nấu từng bước, hẹn giờ và video YouTube.
  */
 export function RecipeContent({ recipe }: RecipeContentProps) {
-  const initialServings =
-    recipe.baseServings >= 1 && recipe.baseServings <= 50
-      ? recipe.baseServings
-      : 1;
+  const initialServings = Math.min(50, Math.max(1, recipe.baseServings || 1));
   const [servings, setServings] = useState<number>(initialServings);
   const [activeStartSecond, setActiveStartSecond] = useState<number | null>(
     null
   );
   const [playNonce, setPlayNonce] = useState<number>(0);
+
+  const [isCookingModeOpen, setIsCookingModeOpen] = useState(false);
+  const [cookingStepIndex, setCookingStepIndex] = useState(0);
+  const [expandedTimerSteps, setExpandedTimerSteps] = useState<
+    Record<number, boolean>
+  >({});
+
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
+  const cookingTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const embedBaseUrl = extractYouTubeEmbedUrl(recipe.videoUrl);
+  const hasYouTubeVideo = embedBaseUrl !== null;
+
   const iframeSrc = embedBaseUrl
     ? activeStartSecond !== null
       ? `${embedBaseUrl}?start=${activeStartSecond}&autoplay=1&rel=0`
-      : embedBaseUrl
+      : `${embedBaseUrl}?rel=0`
     : null;
 
-  const ingredientGroups = groupIngredients(recipe.ingredients);
+  const ingredientGroups = useMemo(
+    () => groupIngredients(recipe.ingredients),
+    [recipe.ingredients]
+  );
+
+  const {
+    timerViewsByStep,
+    runningTimers,
+    completedSteps,
+    politeAnnouncement,
+    assertiveAnnouncement,
+    startTimer,
+    pauseTimer,
+    resumeTimer,
+    resetTimer,
+    dismissAlarm,
+  } = useStepTimers(recipe.slug, recipe.steps);
+
+  const { isSupported: isWakeLockSupported } = useWakeLock(isCookingModeOpen);
 
   function handleDecreaseServings() {
     setServings((prev) => Math.max(1, prev - 1));
@@ -84,80 +119,135 @@ export function RecipeContent({ recipe }: RecipeContentProps) {
   function handleJumpToVideo(startSecond: number) {
     setActiveStartSecond(startSecond);
     setPlayNonce((prev) => prev + 1);
+    scrollToTargetElement(videoContainerRef.current);
+  }
 
-    if (videoContainerRef.current) {
-      const prefersReducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      videoContainerRef.current.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "center",
+  function handleJumpToVideoFromCooking(startSecond: number) {
+    setIsCookingModeOpen(false);
+    setActiveStartSecond(startSecond);
+    setPlayNonce((prev) => prev + 1);
+
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        scrollToTargetElement(videoContainerRef.current);
+        videoContainerRef.current?.focus({ preventScroll: true });
       });
     }
   }
 
+  function handleToggleStepTimer(stepOrder: number) {
+    setExpandedTimerSteps((prev) => ({
+      ...prev,
+      [stepOrder]: !prev[stepOrder],
+    }));
+  }
+
+  function handleSelectRunningStepFromPage(stepOrder: number) {
+    setExpandedTimerSteps((prev) => ({
+      ...prev,
+      [stepOrder]: true,
+    }));
+
+    const element = document.getElementById(`step-${stepOrder}`);
+    scrollToTargetElement(element);
+    element?.focus({ preventScroll: true });
+  }
+
+  const hasViewportTimerBar =
+    !isCookingModeOpen &&
+    (runningTimers.length > 0 || completedSteps.length > 0);
+
   return (
-    <div className="mt-10 space-y-12">
-      <section aria-labelledby="ingredients-heading">
-        <div className="flex flex-col gap-4 rounded-2xl border border-[#e4d4c2] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className={hasViewportTimerBar ? "space-y-10 pb-24" : "space-y-10"}>
+      {/* Vùng thông báo trạng thái hẹn giờ cho trình đọc màn hình */}
+      <div aria-live="polite" className="sr-only">
+        {politeAnnouncement}
+      </div>
+      <div aria-live="assertive" className="sr-only">
+        {assertiveAnnouncement}
+      </div>
+
+      {recipe.steps.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-accent)] bg-[var(--surface-muted)] p-4 shadow-sm sm:px-6 sm:py-5">
           <div>
-            <h2
-              id="ingredients-heading"
-              className="text-2xl font-bold text-[#2a1e17]"
-            >
-              Nguyên liệu
-            </h2>
-            <p className="mt-1 text-base text-[#5c4638]">
-              Tăng hoặc giảm số khẩu phần để tự động quy đổi định lượng.
+            <p className="text-base font-bold text-[var(--foreground)]">
+              Chế độ nấu từng bước
+            </p>
+            <p className="text-sm text-[var(--foreground-muted)]">
+              Hiển thị chữ lớn toàn màn hình, dễ xem nguyên liệu và hẹn giờ cho từng bước.
             </p>
           </div>
-
-          <div
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-[#cfb89e] bg-[#fdf8f2] p-1.5"
-            role="group"
-            aria-label="Điều chỉnh số khẩu phần"
+          <button
+            ref={cookingTriggerRef}
+            type="button"
+            onClick={() => setIsCookingModeOpen(true)}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--accent)] px-6 py-2.5 text-base font-bold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)] sm:w-auto"
           >
-            <button
-              type="button"
-              onClick={handleDecreaseServings}
-              disabled={servings <= 1}
-              aria-label="Giảm số khẩu phần"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#cfb89e] bg-white px-3 text-xl font-bold text-[#2a1e17] transition-colors hover:bg-[#f5ebe0] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              -
-            </button>
-            <span
-              aria-live="polite"
-              className="min-w-[110px] px-2 text-center text-base font-semibold text-[#2a1e17]"
-            >
-              {servings} khẩu phần
+            Bắt đầu nấu
+          </button>
+        </div>
+      ) : null}
+
+      {/* Khối nguyên liệu với bộ chỉnh khẩu phần */}
+      <section
+        aria-labelledby="ingredients-heading"
+        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--divider-soft)] pb-4">
+          <h2
+            id="ingredients-heading"
+            className="text-xl font-bold text-[var(--foreground)] sm:text-2xl"
+          >
+            Nguyên liệu
+          </h2>
+
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium text-[var(--foreground-muted)]">
+              Khẩu phần:
             </span>
-            <button
-              type="button"
-              onClick={handleIncreaseServings}
-              disabled={servings >= 50}
-              aria-label="Tăng số khẩu phần"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#cfb89e] bg-white px-3 text-xl font-bold text-[#2a1e17] transition-colors hover:bg-[#f5ebe0] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              +
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDecreaseServings}
+                disabled={servings <= 1}
+                aria-label="Giảm khẩu phần"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-lg font-bold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                -
+              </button>
+              <span
+                aria-live="polite"
+                className="min-w-[3.5rem] text-center text-lg font-bold text-[var(--foreground)]"
+              >
+                {servings}
+              </span>
+              <button
+                type="button"
+                onClick={handleIncreaseServings}
+                disabled={servings >= 50}
+                aria-label="Tăng khẩu phần"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-lg font-bold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="mt-4 space-y-6 rounded-2xl border border-[#e4d4c2] bg-white p-6 shadow-sm">
-          {ingredientGroups.length === 0 ? (
-            <p className="text-base text-[#5c4638]">
-              Chưa có thông tin nguyên liệu cho công thức này.
-            </p>
-          ) : (
-            ingredientGroups.map((group, groupIndex) => (
-              <div key={group.groupName ?? `ungrouped-${groupIndex}`}>
+        {ingredientGroups.length === 0 ? (
+          <p className="mt-4 text-base text-[var(--foreground-muted)]">
+            Chưa có danh sách nguyên liệu cho công thức này.
+          </p>
+        ) : (
+          <div className="mt-5 space-y-6">
+            {ingredientGroups.map((group, groupIndex) => (
+              <div key={group.groupName ?? `group-${groupIndex}`}>
                 {group.groupName ? (
-                  <h3 className="mb-3 border-b border-[#f0e3d4] pb-2 text-lg font-bold text-[#6f300d]">
+                  <h3 className="mb-2.5 text-base font-bold text-[var(--accent-text)]">
                     {group.groupName}
                   </h3>
                 ) : null}
-                <ul className="divide-y divide-[#f3eae0]">
+                <ul className="divide-y divide-[var(--divider-subtle)]">
                   {group.items.map((item, itemIndex) => {
                     const formattedAmount = formatScaledAmount(
                       item.amount,
@@ -168,123 +258,216 @@ export function RecipeContent({ recipe }: RecipeContentProps) {
                     return (
                       <li
                         key={`${item.ingredientName}-${itemIndex}`}
-                        className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-3 text-base text-[#2a1e17]"
+                        className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-base"
                       >
-                        <span className="font-bold text-[#8b3e13]">
+                        <span className="font-medium text-[var(--foreground)]">
+                          {item.ingredientName}
+                          {item.note ? (
+                            <span className="font-normal text-[var(--foreground-muted)]">
+                              {" "}
+                              ({item.note})
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="font-bold text-[var(--accent-text)]">
                           {formattedAmount} {unitLabel}
                         </span>
-                        <span className="font-medium">
-                          {item.ingredientName}
-                        </span>
-                        {item.note ? (
-                          <span className="text-[#5c4638]">({item.note})</span>
-                        ) : null}
                       </li>
                     );
                   })}
                 </ul>
               </div>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
+      {/* Khối video hướng dẫn nếu có */}
       {recipe.videoUrl ? (
-        <section aria-labelledby="video-heading" ref={videoContainerRef}>
-          <h2 id="video-heading" className="text-2xl font-bold text-[#2a1e17]">
+        <section
+          aria-labelledby="video-heading"
+          className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
+        >
+          <h2
+            id="video-heading"
+            className="mb-4 text-xl font-bold text-[var(--foreground)] sm:text-2xl"
+          >
             Video hướng dẫn
           </h2>
+
           {iframeSrc ? (
-            <div className="mt-4 overflow-hidden rounded-2xl border border-[#e4d4c2] bg-black shadow-sm">
-              <div className="aspect-video w-full">
-                <iframe
-                  key={`${iframeSrc}-${playNonce}`}
-                  src={iframeSrc}
-                  title={`Video hướng dẫn làm ${recipe.title}`}
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                />
-              </div>
+            <div
+              ref={videoContainerRef}
+              tabIndex={-1}
+              className="aspect-video w-full overflow-hidden rounded-xl border border-[var(--border)] bg-black outline-none"
+            >
+              <iframe
+                key={playNonce}
+                src={iframeSrc}
+                title={`Video hướng dẫn làm ${recipe.title}`}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
             </div>
           ) : (
-            <div className="mt-4 rounded-2xl border border-[#e4d4c2] bg-white p-5 shadow-sm">
+            <div
+              ref={videoContainerRef}
+              tabIndex={-1}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 outline-none"
+            >
+              <p className="mb-2 text-sm text-[var(--foreground-muted)]">
+                Xem video hướng dẫn tại liên kết bên dưới:
+              </p>
               <a
                 href={recipe.videoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center rounded-xl bg-[#8b3e13] px-5 py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#6f300d]"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent)] px-4 py-2 text-base font-semibold text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)]"
               >
-                Mở video hướng dẫn bên ngoài
+                Mở video hướng dẫn
               </a>
             </div>
           )}
         </section>
       ) : null}
 
-      <section aria-labelledby="steps-heading">
-        <h2 id="steps-heading" className="text-2xl font-bold text-[#2a1e17]">
+      {/* Khối các bước thực hiện */}
+      <section
+        aria-labelledby="steps-heading"
+        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
+      >
+        <h2
+          id="steps-heading"
+          className="mb-5 text-xl font-bold text-[var(--foreground)] sm:text-2xl"
+        >
           Các bước thực hiện
         </h2>
 
         {recipe.steps.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-[#e4d4c2] bg-white p-6 text-base text-[#5c4638]">
-            Chưa có hướng dẫn các bước cho công thức này.
+          <p className="text-base text-[var(--foreground-muted)]">
+            Chưa có hướng dẫn chi tiết cho công thức này.
           </p>
         ) : (
-          <ol className="mt-4 space-y-5">
-            {recipe.steps.map((step) => (
-              <li
-                key={step.stepOrder}
-                className="rounded-2xl border border-[#e4d4c2] bg-white p-6 shadow-sm"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="text-lg font-bold text-[#8b3e13]">
-                    Bước {step.stepOrder}
-                  </h3>
+          <ol className="space-y-6">
+            {recipe.steps.map((step) => {
+              const stepTimer = timerViewsByStep[step.stepOrder];
+              const isTimerVisible =
+                Boolean(stepTimer) &&
+                (stepTimer.status !== "idle" ||
+                  Boolean(expandedTimerSteps[step.stepOrder]));
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    {step.timerSeconds !== null ? (
-                      <span className="rounded-full border border-[#e4d4c2] bg-[#fdf8f2] px-3.5 py-1 text-sm font-medium text-[#5c4638]">
-                        Thời gian: {formatTimerHint(step.timerSeconds)}
-                      </span>
-                    ) : null}
+              return (
+                <li
+                  key={step.stepOrder}
+                  id={`step-${step.stepOrder}`}
+                  tabIndex={-1}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 outline-none sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-bold text-[var(--accent-text)]">
+                      Bước {step.stepOrder}
+                    </h3>
 
-                    {step.videoStartSecond !== null && embedBaseUrl !== null ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleJumpToVideo(step.videoStartSecond as number)
-                        }
-                        className="inline-flex min-h-[44px] items-center rounded-xl border border-[#8b3e13] bg-[#fdf8f2] px-4 py-2 text-sm font-semibold text-[#8b3e13] transition-colors hover:bg-[#8b3e13] hover:text-white"
-                      >
-                        Xem đoạn này
-                      </button>
-                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {step.timerSeconds !== null && step.timerSeconds > 0 ? (
+                        <>
+                          <span className="inline-flex min-h-[36px] items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-sm font-medium text-[var(--foreground-muted)]">
+                            Thời gian: {formatTimerHint(step.timerSeconds)}
+                          </span>
+                          <button
+                            type="button"
+                            aria-expanded={isTimerVisible}
+                            onClick={() => handleToggleStepTimer(step.stepOrder)}
+                            className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-accent)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)]"
+                          >
+                            Hẹn giờ
+                          </button>
+                        </>
+                      ) : null}
+
+                      {step.videoStartSecond !== null && embedBaseUrl !== null ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleJumpToVideo(step.videoStartSecond as number)
+                          }
+                          className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-accent)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)]"
+                        >
+                          Xem đoạn này
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
 
-                <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-[#2a1e17]">
-                  {step.content}
-                </p>
+                  <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-[var(--foreground)] sm:text-lg">
+                    {step.content}
+                  </p>
 
-                {step.imageUrl ? (
-                  <div className="mt-4">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={step.imageUrl}
-                      alt={`Hình minh họa bước ${step.stepOrder} của món ${recipe.title}`}
-                      loading="lazy"
-                      className="aspect-[16/10] w-full max-w-xl rounded-xl border border-[#e4d4c2] object-cover"
+                  {stepTimer && isTimerVisible ? (
+                    <StepTimer
+                      timer={stepTimer}
+                      onStart={startTimer}
+                      onPause={pauseTimer}
+                      onResume={resumeTimer}
+                      onReset={resetTimer}
+                      variant="inline"
                     />
-                  </div>
-                ) : null}
-              </li>
-            ))}
+                  ) : null}
+
+                  {step.imageUrl ? (
+                    <div className="mt-4 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={step.imageUrl}
+                        alt={`Hình minh họa bước ${step.stepOrder}`}
+                        loading="lazy"
+                        className="aspect-video w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
           </ol>
         )}
       </section>
+
+      {!isCookingModeOpen ? (
+        <RunningTimersBar
+          runningTimers={runningTimers}
+          completedSteps={completedSteps}
+          onSelectStep={handleSelectRunningStepFromPage}
+          onDismissAlarm={dismissAlarm}
+          placement="viewport"
+        />
+      ) : null}
+
+      <CookingMode
+        isOpen={isCookingModeOpen}
+        onClose={() => setIsCookingModeOpen(false)}
+        recipeTitle={recipe.title}
+        steps={recipe.steps}
+        currentStepIndex={cookingStepIndex}
+        onStepIndexChange={setCookingStepIndex}
+        servings={servings}
+        onServingsChange={setServings}
+        ingredientGroups={ingredientGroups}
+        baseServings={recipe.baseServings}
+        hasYouTubeVideo={hasYouTubeVideo}
+        onJumpToVideo={handleJumpToVideoFromCooking}
+        timerViewsByStep={timerViewsByStep}
+        runningTimers={runningTimers}
+        completedSteps={completedSteps}
+        onStartTimer={startTimer}
+        onPauseTimer={pauseTimer}
+        onResumeTimer={resumeTimer}
+        onResetTimer={resetTimer}
+        onDismissAlarm={dismissAlarm}
+        isWakeLockSupported={isWakeLockSupported}
+        returnFocusRef={cookingTriggerRef}
+      />
     </div>
   );
 }

@@ -15,7 +15,7 @@ export default function ErrorPage({ reset }: GlobalErrorProps) {
     <div className="mx-auto w-full max-w-3xl px-4 py-16">
       <div
         role="alert"
-        className="rounded-3xl border border-[#d69e8e] bg-[#fff5f2] p-8 text-[#5f1d10]"
+        className="rounded-3xl border border-[var(--danger-border)] bg-[var(--danger-bg)] p-8 text-[var(--danger-text)]"
       >
         <h1 className="text-2xl font-bold sm:text-3xl">
           Đã xảy ra sự cố khi tải trang
@@ -28,13 +28,13 @@ export default function ErrorPage({ reset }: GlobalErrorProps) {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex min-h-[44px] items-center rounded-xl bg-[#8b3e13] px-6 py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#6f300d]"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent)] px-6 py-2.5 text-base font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             Thử lại
           </button>
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center rounded-xl border border-[#cfb89e] bg-white px-6 py-2.5 text-base font-semibold text-[#2a1e17] transition-colors hover:bg-[#f5ebe0]"
+            className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-6 py-2.5 text-base font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
           >
             Về trang chủ
           </Link>

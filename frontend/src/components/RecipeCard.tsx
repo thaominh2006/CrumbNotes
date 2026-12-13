@@ -23,10 +23,10 @@ export function RecipeCard({
   const initialLetter = recipe.title.trim().charAt(0).toUpperCase() || "C";
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#e4d4c2] bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition-shadow hover:shadow-md">
       <Link
         href={`/cong-thuc/${recipe.slug}`}
-        className="block overflow-hidden bg-[#f5ebe0]"
+        className="block overflow-hidden bg-[var(--surface-muted)]"
         aria-label={`Xem chi tiết công thức ${recipe.title}`}
       >
         {recipe.thumbnailUrl ? (
@@ -42,9 +42,9 @@ export function RecipeCard({
         ) : (
           <div
             aria-hidden="true"
-            className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br from-[#f3dcc4] via-[#e9c49c] to-[#d59d6a]"
+            className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br from-[var(--placeholder-from)] via-[var(--placeholder-via)] to-[var(--placeholder-to)]"
           >
-            <span className="text-5xl font-bold text-[#5c2a0d]">
+            <span className="text-5xl font-bold text-[var(--placeholder-text)]">
               {initialLetter}
             </span>
           </div>
@@ -57,7 +57,7 @@ export function RecipeCard({
             {recipe.categoryNames.map((categoryName) => (
               <span
                 key={categoryName}
-                className="rounded-md bg-[#f5ebe0] px-2.5 py-0.5 text-sm font-medium text-[#6f300d]"
+                className="rounded-md bg-[var(--surface-muted)] px-2.5 py-0.5 text-sm font-medium text-[var(--accent-text)]"
               >
                 {categoryName}
               </span>
@@ -65,17 +65,17 @@ export function RecipeCard({
           </div>
         ) : null}
 
-        <HeadingTag className="text-xl font-bold leading-snug text-[#2a1e17]">
+        <HeadingTag className="text-xl font-bold leading-snug text-[var(--foreground)]">
           <Link
             href={`/cong-thuc/${recipe.slug}`}
-            className="inline-flex min-h-[44px] items-center hover:text-[#8b3e13]"
+            className="inline-flex min-h-[44px] items-center hover:text-[var(--accent-text)]"
           >
             {recipe.title}
           </Link>
         </HeadingTag>
 
         {recipe.description ? (
-          <p className="line-clamp-2 text-base text-[#5c4638]">
+          <p className="line-clamp-2 text-base text-[var(--foreground-muted)]">
             {recipe.description}
           </p>
         ) : null}

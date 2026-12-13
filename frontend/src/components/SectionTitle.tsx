@@ -21,11 +21,13 @@ export function SectionTitle({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <HeadingTag className="text-2xl font-bold tracking-tight text-[#2a1e17] sm:text-3xl">
+        <HeadingTag className="text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
           {title}
         </HeadingTag>
         {subtitle ? (
-          <p className="mt-1 text-base text-[#5c4638]">{subtitle}</p>
+          <p className="mt-1 text-base text-[var(--foreground-muted)]">
+            {subtitle}
+          </p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

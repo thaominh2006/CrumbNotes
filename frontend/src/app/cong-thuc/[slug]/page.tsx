@@ -138,37 +138,42 @@ export default async function RecipeDetailPage({
         dangerouslySetInnerHTML={{ __html: safeJsonLd }}
       />
 
-      <nav aria-label="Đường dẫn" className="mb-6 flex flex-wrap items-center gap-2 text-base text-[#5c4638]">
+      <nav
+        aria-label="Đường dẫn"
+        className="mb-6 flex flex-wrap items-center gap-2 text-base text-[var(--foreground-muted)]"
+      >
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center rounded-lg px-2 hover:text-[#8b3e13] hover:underline"
+          className="inline-flex min-h-[44px] items-center rounded-lg px-2 hover:text-[var(--accent-text)] hover:underline"
         >
           Trang chủ
         </Link>
         <span aria-hidden="true">/</span>
         <Link
           href="/cong-thuc"
-          className="inline-flex min-h-[44px] items-center rounded-lg px-2 hover:text-[#8b3e13] hover:underline"
+          className="inline-flex min-h-[44px] items-center rounded-lg px-2 hover:text-[var(--accent-text)] hover:underline"
         >
           Công thức
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="font-semibold text-[#2a1e17]">{recipe.title}</span>
+        <span className="font-semibold text-[var(--foreground)]">
+          {recipe.title}
+        </span>
       </nav>
 
-      <header className="space-y-6 rounded-3xl border border-[#e4d4c2] bg-white p-6 shadow-sm sm:p-8">
+      <header className="space-y-6 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
         <div>
-          <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#2a1e17] sm:text-4xl">
+          <h1 className="text-3xl font-bold leading-tight tracking-tight text-[var(--foreground)] sm:text-4xl">
             {recipe.title}
           </h1>
           {recipe.description ? (
-            <p className="mt-3 text-lg leading-relaxed text-[#5c4638]">
+            <p className="mt-3 text-lg leading-relaxed text-[var(--foreground-muted)]">
               {recipe.description}
             </p>
           ) : null}
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[#e4d4c2] bg-[#f5ebe0]">
+        <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]">
           {recipe.thumbnailUrl ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -182,9 +187,9 @@ export default async function RecipeDetailPage({
           ) : (
             <div
               aria-hidden="true"
-              className="flex aspect-[16/9] w-full items-center justify-center bg-gradient-to-br from-[#f3dcc4] via-[#e9c49c] to-[#d59d6a]"
+              className="flex aspect-[16/9] w-full items-center justify-center bg-gradient-to-br from-[var(--placeholder-from)] via-[var(--placeholder-via)] to-[var(--placeholder-to)]"
             >
-              <span className="text-6xl font-bold text-[#5c2a0d]">
+              <span className="text-6xl font-bold text-[var(--placeholder-text)]">
                 {initialLetter}
               </span>
             </div>
@@ -222,17 +227,17 @@ export default async function RecipeDetailPage({
         </div>
 
         {recipe.categories.length > 0 || recipe.tagNames.length > 0 ? (
-          <div className="space-y-3 border-t border-[#f0e3d4] pt-4">
+          <div className="space-y-3 border-t border-[var(--divider-soft)] pt-4">
             {recipe.categories.length > 0 ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-[#5c4638]">
+                <span className="text-sm font-semibold text-[var(--foreground-muted)]">
                   Danh mục:
                 </span>
                 {recipe.categories.map((category) => (
                   <Link
                     key={category.id}
                     href={`/cong-thuc?category=${encodeURIComponent(category.slug)}`}
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-[#cfb89e] bg-[#fdf8f2] px-4 py-1.5 text-sm font-semibold text-[#6f300d] transition-colors hover:border-[#8b3e13] hover:bg-[#f5ebe0]"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-4 py-1.5 text-sm font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)]"
                   >
                     {category.name}
                   </Link>
@@ -242,13 +247,13 @@ export default async function RecipeDetailPage({
 
             {recipe.tagNames.length > 0 ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-[#5c4638]">
+                <span className="text-sm font-semibold text-[var(--foreground-muted)]">
                   Thẻ:
                 </span>
                 {recipe.tagNames.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-lg bg-[#f5ebe0] px-3 py-1 text-sm font-medium text-[#5c4638]"
+                    className="rounded-lg bg-[var(--surface-muted)] px-3 py-1 text-sm font-medium text-[var(--foreground-muted)]"
                   >
                     {tag}
                   </span>

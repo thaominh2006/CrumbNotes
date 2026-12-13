@@ -59,34 +59,34 @@ export function Pagination({
       {hasPrevious ? (
         <Link
           href={buildPageHref(query, currentPage - 1)}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#cfb89e] bg-white px-5 py-2.5 text-base font-semibold text-[#2a1e17] transition-colors hover:bg-[#f5ebe0]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-base font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
         >
           Trang trước
         </Link>
       ) : (
         <span
           aria-disabled="true"
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#e4d4c2] bg-[#f5ebe0] px-5 py-2.5 text-base font-medium text-[#7a6150]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-5 py-2.5 text-base font-medium text-[var(--foreground-placeholder)]"
         >
           Trang trước
         </span>
       )}
 
-      <span className="inline-flex min-h-[44px] items-center px-3 text-base font-medium text-[#2a1e17]">
+      <span className="inline-flex min-h-[44px] items-center px-3 text-base font-medium text-[var(--foreground)]">
         Trang {currentPage + 1} / {totalPages}
       </span>
 
       {hasNext ? (
         <Link
           href={buildPageHref(query, currentPage + 1)}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#cfb89e] bg-white px-5 py-2.5 text-base font-semibold text-[#2a1e17] transition-colors hover:bg-[#f5ebe0]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-base font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
         >
           Trang sau
         </Link>
       ) : (
         <span
           aria-disabled="true"
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#e4d4c2] bg-[#f5ebe0] px-5 py-2.5 text-base font-medium text-[#7a6150]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-5 py-2.5 text-base font-medium text-[var(--foreground-placeholder)]"
         >
           Trang sau
         </span>

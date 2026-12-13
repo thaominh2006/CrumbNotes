@@ -32,13 +32,13 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
       method="get"
       action="/cong-thuc"
       aria-label="Bộ lọc tìm kiếm công thức"
-      className="rounded-2xl border border-[#e4d4c2] bg-white p-5 shadow-sm"
+      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm"
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <label
             htmlFor="filter-keyword"
-            className="mb-1.5 block text-base font-semibold text-[#2a1e17]"
+            className="mb-1.5 block text-base font-semibold text-[var(--foreground)]"
           >
             Từ khóa
           </label>
@@ -48,14 +48,14 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
             type="search"
             defaultValue={initialValues.keyword ?? ""}
             placeholder="Ví dụ: bánh mì, tiramisu..."
-            className="min-h-[44px] w-full rounded-xl border border-[#cfb89e] bg-[#fdf8f2] px-3.5 py-2 text-base text-[#2a1e17] placeholder:text-[#7a6150]"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 text-base text-[var(--foreground)] placeholder:text-[var(--foreground-placeholder)]"
           />
         </div>
 
         <div>
           <label
             htmlFor="filter-category"
-            className="mb-1.5 block text-base font-semibold text-[#2a1e17]"
+            className="mb-1.5 block text-base font-semibold text-[var(--foreground)]"
           >
             Danh mục
           </label>
@@ -63,7 +63,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
             id="filter-category"
             name="category"
             defaultValue={initialValues.category ?? ""}
-            className="min-h-[44px] w-full rounded-xl border border-[#cfb89e] bg-[#fdf8f2] px-3.5 py-2 text-base text-[#2a1e17]"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 text-base text-[var(--foreground)]"
           >
             <option value="">Tất cả danh mục</option>
             {categories.map((category) => (
@@ -77,7 +77,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
         <div>
           <label
             htmlFor="filter-origin"
-            className="mb-1.5 block text-base font-semibold text-[#2a1e17]"
+            className="mb-1.5 block text-base font-semibold text-[var(--foreground)]"
           >
             Nguồn gốc
           </label>
@@ -85,7 +85,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
             id="filter-origin"
             name="origin"
             defaultValue={initialValues.origin ?? ""}
-            className="min-h-[44px] w-full rounded-xl border border-[#cfb89e] bg-[#fdf8f2] px-3.5 py-2 text-base text-[#2a1e17]"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 text-base text-[var(--foreground)]"
           >
             <option value="">Tất cả nguồn gốc</option>
             <option value="VIET_NAM">Việt Nam</option>
@@ -96,7 +96,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
         <div>
           <label
             htmlFor="filter-difficulty"
-            className="mb-1.5 block text-base font-semibold text-[#2a1e17]"
+            className="mb-1.5 block text-base font-semibold text-[var(--foreground)]"
           >
             Độ khó
           </label>
@@ -104,7 +104,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
             id="filter-difficulty"
             name="difficulty"
             defaultValue={initialValues.difficulty ?? ""}
-            className="min-h-[44px] w-full rounded-xl border border-[#cfb89e] bg-[#fdf8f2] px-3.5 py-2 text-base text-[#2a1e17]"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 text-base text-[var(--foreground)]"
           >
             <option value="">Tất cả độ khó</option>
             <option value="EASY">Dễ</option>
@@ -116,7 +116,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
         <div>
           <label
             htmlFor="filter-max-minutes"
-            className="mb-1.5 block text-base font-semibold text-[#2a1e17]"
+            className="mb-1.5 block text-base font-semibold text-[var(--foreground)]"
           >
             Thời gian tối đa
           </label>
@@ -124,7 +124,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
             id="filter-max-minutes"
             name="maxMinutes"
             defaultValue={initialValues.maxMinutes ?? ""}
-            className="min-h-[44px] w-full rounded-xl border border-[#cfb89e] bg-[#fdf8f2] px-3.5 py-2 text-base text-[#2a1e17]"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 text-base text-[var(--foreground)]"
           >
             <option value="">Mọi thời gian</option>
             {MAX_MINUTES_OPTIONS.map((option) => (
@@ -138,7 +138,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
         <div className="flex items-end">
           <label
             htmlFor="filter-no-oven"
-            className="inline-flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl border border-[#cfb89e] bg-[#fdf8f2] px-3.5 py-2 text-base font-medium text-[#2a1e17]"
+            className="inline-flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 text-base font-medium text-[var(--foreground)]"
           >
             <input
               id="filter-no-oven"
@@ -146,7 +146,7 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
               type="checkbox"
               value="false"
               defaultChecked={initialValues.needsOven === "false"}
-              className="h-5 w-5 accent-[#8b3e13]"
+              className="h-5 w-5 accent-[var(--accent)]"
             />
             <span>Không cần lò nướng</span>
           </label>
@@ -156,13 +156,13 @@ export function FilterForm({ categories, initialValues }: FilterFormProps) {
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#8b3e13] px-6 py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#6f300d]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent)] px-6 py-2.5 text-base font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Tìm và lọc công thức
         </button>
         <Link
           href="/cong-thuc"
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#cfb89e] bg-white px-5 py-2.5 text-base font-medium text-[#2a1e17] transition-colors hover:bg-[#f5ebe0]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-base font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
         >
           Xóa bộ lọc
         </Link>

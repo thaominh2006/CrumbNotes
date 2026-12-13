@@ -83,6 +83,24 @@ export function formatTimerHint(seconds: number): string {
 }
 
 /**
+ * Định dạng số giây đếm ngược thành mm:ss hoặc h:mm:ss khi từ 1 giờ trở lên.
+ */
+export function formatCountdown(totalSeconds: number): string {
+  const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const seconds = safeSeconds % 60;
+
+  const paddedMinutes = String(minutes).padStart(2, "0");
+  const paddedSeconds = String(seconds).padStart(2, "0");
+
+  if (hours > 0) {
+    return `${hours}:${paddedMinutes}:${paddedSeconds}`;
+  }
+  return `${paddedMinutes}:${paddedSeconds}`;
+}
+
+/**
  * Chuyển đổi số phút sang định dạng thời lượng ISO 8601 cho schema.org.
  */
 export function toIsoDuration(minutes: number): string {

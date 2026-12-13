@@ -19,19 +19,19 @@ export default async function HomePage() {
     <div className="mx-auto w-full max-w-6xl space-y-14 px-4 py-8 sm:py-12">
       <section
         aria-labelledby="hero-heading"
-        className="rounded-3xl border border-[#e4d4c2] bg-gradient-to-br from-[#fff9f2] via-[#f8ecdd] to-[#f1dcc3] p-6 shadow-sm sm:p-10"
+        className="rounded-3xl border border-[var(--border)] bg-gradient-to-br from-[var(--hero-from)] via-[var(--hero-via)] to-[var(--hero-to)] p-6 shadow-sm sm:p-10"
       >
         <div className="max-w-2xl">
           <h1
             id="hero-heading"
-            className="text-3xl font-bold tracking-tight text-[#2a1e17] sm:text-5xl"
+            className="text-3xl font-bold tracking-tight text-[var(--foreground)] sm:text-5xl"
           >
             Crumb Notes
           </h1>
-          <p className="mt-3 text-xl font-semibold text-[#6f300d] sm:text-2xl">
+          <p className="mt-3 text-xl font-semibold text-[var(--accent-text)] sm:text-2xl">
             Công thức làm bánh dễ làm theo
           </p>
-          <p className="mt-3 text-base leading-relaxed text-[#5c4638]">
+          <p className="mt-3 text-base leading-relaxed text-[var(--foreground-muted)]">
             Từ bánh mì truyền thống đến các món bánh Âu tại nhà, định lượng rõ
             ràng theo khẩu phần và hướng dẫn từng bước dễ hiểu cho người mới bắt
             đầu.
@@ -52,11 +52,11 @@ export default async function HomePage() {
               name="keyword"
               type="search"
               placeholder="Tìm tên bánh hoặc mô tả, ví dụ: bánh bông lan..."
-              className="min-h-[48px] flex-1 rounded-xl border border-[#cfb89e] bg-white px-4 py-2.5 text-base text-[#2a1e17] placeholder:text-[#7a6150]"
+              className="min-h-[48px] flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-base text-[var(--foreground)] placeholder:text-[var(--foreground-placeholder)]"
             />
             <button
               type="submit"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#8b3e13] px-6 py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#6f300d]"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--accent)] px-6 py-2.5 text-base font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               Tìm công thức
             </button>
@@ -78,7 +78,7 @@ export default async function HomePage() {
               message={categoriesResult.message}
             />
           ) : categoriesResult.data.length === 0 ? (
-            <p className="rounded-2xl border border-[#e4d4c2] bg-white p-5 text-base text-[#5c4638]">
+            <p className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-base text-[var(--foreground-muted)]">
               Hiện chưa có danh mục nào.
             </p>
           ) : (
@@ -87,7 +87,7 @@ export default async function HomePage() {
                 <Link
                   key={category.id}
                   href={`/cong-thuc?category=${encodeURIComponent(category.slug)}`}
-                  className="inline-flex min-h-[44px] items-center rounded-full border border-[#cfb89e] bg-white px-5 py-2 text-base font-semibold text-[#2a1e17] transition-colors hover:border-[#8b3e13] hover:bg-[#f5ebe0] hover:text-[#6f300d]"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2 text-base font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)] hover:text-[var(--accent-text)]"
                 >
                   {category.name}
                 </Link>
@@ -105,7 +105,7 @@ export default async function HomePage() {
           action={
             <Link
               href="/cong-thuc"
-              className="inline-flex min-h-[44px] items-center rounded-xl border border-[#8b3e13] bg-white px-5 py-2 text-base font-semibold text-[#8b3e13] transition-colors hover:bg-[#8b3e13] hover:text-white"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--accent)] bg-[var(--surface)] px-5 py-2 text-base font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
             >
               Xem tất cả công thức
             </Link>
@@ -121,7 +121,7 @@ export default async function HomePage() {
               actionLabel="Đi đến trang công thức"
             />
           ) : latestRecipesResult.data.content.length === 0 ? (
-            <p className="rounded-2xl border border-[#e4d4c2] bg-white p-6 text-base text-[#5c4638]">
+            <p className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-base text-[var(--foreground-muted)]">
               Hiện chưa có công thức nào được đăng tải.
             </p>
           ) : (

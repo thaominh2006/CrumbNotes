@@ -63,10 +63,10 @@ export default async function RecipesPage({ searchParams }: RecipesPageProps) {
             <p
               id="results-heading"
               aria-live="polite"
-              className="text-base font-medium text-[#5c4638]"
+              className="text-base font-medium text-[var(--foreground-muted)]"
             >
               Tìm thấy{" "}
-              <strong className="font-bold text-[#2a1e17]">
+              <strong className="font-bold text-[var(--foreground)]">
                 {recipesResult.data.totalElements}
               </strong>{" "}
               công thức
@@ -74,18 +74,18 @@ export default async function RecipesPage({ searchParams }: RecipesPageProps) {
           </div>
 
           {recipesResult.data.content.length === 0 ? (
-            <div className="rounded-2xl border border-[#e4d4c2] bg-white p-8 text-center shadow-sm">
-              <p className="text-xl font-bold text-[#2a1e17]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-sm">
+              <p className="text-xl font-bold text-[var(--foreground)]">
                 Không tìm thấy công thức phù hợp
               </p>
-              <p className="mt-2 text-base text-[#5c4638]">
+              <p className="mt-2 text-base text-[var(--foreground-muted)]">
                 Hãy thử đổi từ khóa hoặc xóa bớt điều kiện lọc để xem thêm nhiều
                 món bánh khác.
               </p>
               <div className="mt-5">
                 <Link
                   href="/cong-thuc"
-                  className="inline-flex min-h-[44px] items-center rounded-xl bg-[#8b3e13] px-6 py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#6f300d]"
+                  className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent)] px-6 py-2.5 text-base font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
                 >
                   Xóa bộ lọc
                 </Link>

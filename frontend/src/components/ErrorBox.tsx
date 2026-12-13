@@ -19,7 +19,7 @@ export function ErrorBox({
   return (
     <div
       role="alert"
-      className="rounded-2xl border border-[#d69e8e] bg-[#fff5f2] p-6 text-[#5f1d10]"
+      className="rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-bg)] p-6 text-[var(--danger-text)]"
     >
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="mt-2 text-base leading-relaxed">{message}</p>
@@ -27,7 +27,7 @@ export function ErrorBox({
         <div className="mt-4">
           <Link
             href={actionHref}
-            className="inline-flex min-h-[44px] items-center rounded-xl bg-[#8b3e13] px-5 py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#6f300d]"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent)] px-5 py-2.5 text-base font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             {actionLabel}
           </Link>

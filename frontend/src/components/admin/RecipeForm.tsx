@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  useEffect,
+  useCallback,
   useRef,
   useState,
   useTransition,
@@ -11,6 +11,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { useDebouncedAutocomplete } from "@/components/admin/useDebouncedAutocomplete";
 import {
   saveRecipeAction,
   searchIngredientsAction,
@@ -175,32 +176,39 @@ export function RecipeForm({
     return [createEmptyStep()];
   });
 
-  const [ingredientSuggestions, setIngredientSuggestions] = useState<string[]>(
-    []
-  );
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const isTagComposingRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    void searchIngredientsAction("").then((result) => {
-      if (active && result.ok && result.data) {
-        setIngredientSuggestions(result.data);
-      }
-    });
-    return () => {
-      active = false;
-    };
+  const fetchIngredientSuggestions = useCallback(async (keyword: string) => {
+    const result = await searchIngredientsAction(keyword);
+    return result.ok && result.data ? result.data : [];
   }, []);
 
-  function refreshIngredientSuggestions(keyword: string) {
-    void searchIngredientsAction(keyword).then((result) => {
-      if (result.ok && result.data) {
-        setIngredientSuggestions(result.data);
-      }
-    });
-  }
+  const {
+    suggestions: ingredientSuggestions,
+    scheduleSearch: scheduleIngredientSearch,
+    handleCompositionStart: handleIngredientCompositionStart,
+    handleCompositionEnd: handleIngredientCompositionEnd,
+  } = useDebouncedAutocomplete(fetchIngredientSuggestions, 300);
+
+  const filterTagSuggestions = useCallback(
+    async (keyword: string) => {
+      const normalized = keyword.toLowerCase();
+      return availableTags.filter((tag) =>
+        tag.toLowerCase().includes(normalized)
+      );
+    },
+    [availableTags]
+  );
+
+  const {
+    suggestions: debouncedTagMatches,
+    scheduleSearch: scheduleTagSearch,
+    handleCompositionStart: handleTagCompositionStart,
+    handleCompositionEnd: handleTagCompositionEnd,
+  } = useDebouncedAutocomplete(filterTagSuggestions, 300);
 
   function showErrors(errors: string[]) {
     setFormErrors(errors);
@@ -240,10 +248,15 @@ export function RecipeForm({
       setTags((prev) => [...prev, trimmed]);
     }
     setTagInput("");
+    scheduleTagSearch("");
   }
 
   function handleTagKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter") {
+    if (
+      event.key === "Enter" &&
+      !isTagComposingRef.current &&
+      !event.nativeEvent.isComposing
+    ) {
       event.preventDefault();
       addTagFromValue(tagInput);
     }
@@ -262,7 +275,7 @@ export function RecipeForm({
       prev.map((row) => (row.key === key ? { ...row, [field]: value } : row))
     );
     if (field === "ingredientName") {
-      refreshIngredientSuggestions(value);
+      scheduleIngredientSearch(value);
     }
   }
 
@@ -594,7 +607,11 @@ export function RecipeForm({
     });
   }
 
-  const unusedSuggestedTags = availableTags.filter(
+  const tagSource =
+    tagInput.trim().length > 0 && debouncedTagMatches.length > 0
+      ? debouncedTagMatches
+      : availableTags;
+  const unusedSuggestedTags = tagSource.filter(
     (candidate) =>
       !tags.some(
         (existing) => existing.toLowerCase() === candidate.toLowerCase()
@@ -909,7 +926,18 @@ export function RecipeForm({
               maxLength={100}
               list="admin-tag-suggestions"
               value={tagInput}
-              onChange={(e) => setTagInput(e.target.value)}
+              onChange={(e) => {
+                setTagInput(e.target.value);
+                scheduleTagSearch(e.target.value);
+              }}
+              onCompositionStart={() => {
+                isTagComposingRef.current = true;
+                handleTagCompositionStart();
+              }}
+              onCompositionEnd={(e) => {
+                isTagComposingRef.current = false;
+                handleTagCompositionEnd(e.currentTarget.value);
+              }}
               onKeyDown={handleTagKeyDown}
               placeholder="Nhập tên thẻ rồi nhấn Thêm thẻ..."
               className="min-h-[44px] w-full rounded-xl border border-[#cfb89e] bg-[#fdf8f2] px-3.5 py-2 text-base text-[#2a1e17]"
@@ -1054,6 +1082,10 @@ export function RecipeForm({
                           "ingredientName",
                           e.target.value
                         )
+                      }
+                      onCompositionStart={handleIngredientCompositionStart}
+                      onCompositionEnd={(e) =>
+                        handleIngredientCompositionEnd(e.currentTarget.value)
                       }
                       className="min-h-[44px] w-full rounded-xl border border-[#cfb89e] bg-white px-3 py-2 text-base text-[#2a1e17]"
                     />

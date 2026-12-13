@@ -1,14 +1,127 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
+  font-size: 18px;
   --background: #fdf8f2;
   --surface: #ffffff;
+  --surface-subtle: #fdf8f2;
   --surface-muted: #f5ebe0;
+  --header-bg: rgba(255, 255, 255, 0.95);
   --foreground: #2a1e17;
   --foreground-muted: #5c4638;
+  --foreground-placeholder: #7a6150;
   --accent: #8b3e13;
   --accent-hover: #6f300d;
+  --accent-text: #6f300d;
+  --accent-contrast: #ffffff;
   --border: #e4d4c2;
+  --border-strong: #cfb89e;
+  --border-accent: #d8b496;
+  --divider-soft: #f0e3d4;
+  --divider-subtle: #f3eae0;
+  --hero-from: #fff9f2;
+  --hero-via: #f8ecdd;
+  --hero-to: #f1dcc3;
+  --placeholder-from: #f3dcc4;
+  --placeholder-via: #e9c49c;
+  --placeholder-to: #d59d6a;
+  --placeholder-text: #5c2a0d;
+  --danger-bg: #fff5f2;
+  --danger-border: #d69e8e;
+  --danger-text: #5f1d10;
+  --success-bg: #f2faf2;
+  --success-border: #9fc49e;
+  --success-text: #1e4d1c;
+  --skeleton-strong: #ead9c6;
+  --skeleton-soft: #f2e5d7;
+}
+
+:root[data-font-size="normal"] {
+  font-size: 18px;
+}
+
+:root[data-font-size="large"] {
+  font-size: 20px;
+}
+
+:root[data-font-size="xlarge"] {
+  font-size: 22px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #18120e;
+  --surface: #231a15;
+  --surface-subtle: #1f1712;
+  --surface-muted: #31251e;
+  --header-bg: rgba(35, 26, 21, 0.96);
+  --foreground: #f7efe6;
+  --foreground-muted: #d8c5b4;
+  --foreground-placeholder: #b9a08c;
+  --accent: #e59457;
+  --accent-hover: #f0a76f;
+  --accent-text: #f3b582;
+  --accent-contrast: #1b110b;
+  --border: #7f6754;
+  --border-strong: #9a7e67;
+  --border-accent: #b3784a;
+  --divider-soft: #49382e;
+  --divider-subtle: #3d2f27;
+  --hero-from: #2a1e16;
+  --hero-via: #261b14;
+  --hero-to: #33241a;
+  --placeholder-from: #6b442a;
+  --placeholder-via: #5e3b24;
+  --placeholder-to: #4a2e1b;
+  --placeholder-text: #f7efe6;
+  --danger-bg: #3a1b16;
+  --danger-border: #b96c5c;
+  --danger-text: #ffd8d1;
+  --success-bg: #172f1b;
+  --success-border: #5da666;
+  --success-text: #ccefd0;
+  --skeleton-strong: #4a392e;
+  --skeleton-soft: #362921;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"],
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --background: #18120e;
+    --surface: #231a15;
+    --surface-subtle: #1f1712;
+    --surface-muted: #31251e;
+    --header-bg: rgba(35, 26, 21, 0.96);
+    --foreground: #f7efe6;
+    --foreground-muted: #d8c5b4;
+    --foreground-placeholder: #b9a08c;
+    --accent: #e59457;
+    --accent-hover: #f0a76f;
+    --accent-text: #f3b582;
+    --accent-contrast: #1b110b;
+    --border: #7f6754;
+    --border-strong: #9a7e67;
+    --border-accent: #b3784a;
+    --divider-soft: #49382e;
+    --divider-subtle: #3d2f27;
+    --hero-from: #2a1e16;
+    --hero-via: #261b14;
+    --hero-to: #33241a;
+    --placeholder-from: #6b442a;
+    --placeholder-via: #5e3b24;
+    --placeholder-to: #4a2e1b;
+    --placeholder-text: #f7efe6;
+    --danger-bg: #3a1b16;
+    --danger-border: #b96c5c;
+    --danger-text: #ffd8d1;
+    --success-bg: #172f1b;
+    --success-border: #5da666;
+    --success-text: #ccefd0;
+    --skeleton-strong: #4a392e;
+    --skeleton-soft: #362921;
+  }
 }
 
 @theme inline {
@@ -25,7 +138,7 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-be-vietnam-pro), system-ui, -apple-system, sans-serif;
-  font-size: 18px;
+  font-size: 1rem;
   line-height: 1.65;
   overflow-x: hidden;
 }

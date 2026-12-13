@@ -14,10 +14,10 @@ export function MetaChip({
 }: MetaChipProps) {
   const toneClasses =
     tone === "accent"
-      ? "border-[#d8b496] bg-[#f5ebe0] text-[#6f300d]"
+      ? "border-[var(--border-accent)] bg-[var(--surface-muted)] text-[var(--accent-text)]"
       : tone === "subtle"
-        ? "border-[#e4d4c2] bg-[#fdf8f2] text-[#5c4638]"
-        : "border-[#e4d4c2] bg-white text-[#2a1e17]";
+        ? "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--foreground-muted)]"
+        : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)]";
 
   return (
     <span
