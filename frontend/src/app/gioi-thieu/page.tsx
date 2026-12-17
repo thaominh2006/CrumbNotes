@@ -35,6 +35,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
+        image={{ src: "/images/gioi-thieu.webp", alt: "Góc tiệm bánh với bánh mì nướng và giá để khay" }}
         eyebrow="Về chúng tôi"
         title="Crumb Notes - sổ tay làm bánh tại nhà"
         description="Chúng tôi tổng hợp những công thức bánh Việt Nam và quốc tế, viết lại thật rõ ràng để người mới cũng làm được ngay lần đầu."
@@ -67,6 +68,33 @@ export default function AboutPage() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section aria-labelledby="photo-credits" className="text-sm text-[var(--foreground-muted)]">
+          <h2 id="photo-credits" className="font-semibold text-[var(--foreground)]">
+            Nguồn ảnh
+          </h2>
+          <p className="mt-1">
+            Ảnh minh họa các trang giới thiệu lấy từ{" "}
+            <a
+              href="https://www.pexels.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              Pexels
+            </a>
+            : bánh quy và muffin,{" "}
+            <a href="https://www.pexels.com/vi-vn/anh/298217/" target="_blank" rel="noopener noreferrer" className="underline">ảnh 298217</a>;
+            bánh tart trứng,{" "}
+            <a href="https://www.pexels.com/vi-vn/anh/29218690/" target="_blank" rel="noopener noreferrer" className="underline">ảnh 29218690</a>;
+            tiệm bánh,{" "}
+            <a href="https://www.pexels.com/vi-vn/anh/41507560/" target="_blank" rel="noopener noreferrer" className="underline">ảnh 41507560</a>;
+            thợ làm bánh,{" "}
+            <a href="https://www.pexels.com/vi-vn/anh/7447291/" target="_blank" rel="noopener noreferrer" className="underline">ảnh 7447291</a>;
+            góc tiệm bánh,{" "}
+            <a href="https://www.pexels.com/vi-vn/anh/38304574/" target="_blank" rel="noopener noreferrer" className="underline">ảnh 38304574</a>.
+          </p>
         </section>
 
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-6">

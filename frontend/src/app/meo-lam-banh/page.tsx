@@ -19,6 +19,7 @@ export default function TipsPage() {
   return (
     <>
       <PageHero
+        image={{ src: "/images/meo-lam-banh.webp", alt: "Giá bánh mì nướng trong tiệm bánh" }}
         eyebrow="Mẹo và kỹ thuật"
         title="Những điều nhỏ làm nên chiếc bánh thành công"
         description="Các bài viết ngắn gọn, dễ áp dụng cho người mới bắt đầu."

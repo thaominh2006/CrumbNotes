@@ -31,6 +31,7 @@ export default async function VideoPage({ searchParams }: PageProps) {
   return (
     <>
       <PageHero
+        image={{ src: "/images/video.webp", alt: "Thợ làm bánh đeo tạp dề đang xếp bánh vào giỏ" }}
         eyebrow="Xem và làm theo"
         title="Video hướng dẫn làm bánh"
         description="Chọn một công thức có video để xem từng thao tác rồi làm theo ngay trên trang công thức."

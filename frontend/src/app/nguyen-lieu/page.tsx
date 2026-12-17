@@ -19,6 +19,7 @@ export default function IngredientsPage() {
   return (
     <>
       <PageHero
+        image={{ src: "/images/nguyen-lieu.webp", alt: "Hai chiếc bánh tart trứng nướng vàng trên mặt bàn trắng" }}
         eyebrow="Cẩm nang nguyên liệu"
         title="Hiểu nguyên liệu để làm bánh chắc tay hơn"
         description="Mỗi nguyên liệu đều có vai trò riêng. Biết cách chọn, thay thế và bảo quản sẽ giúp bánh của bạn ổn định hơn từ lần làm đầu tiên."

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ErrorBox } from "@/components/ErrorBox";
 import { RecipeCard } from "@/components/RecipeCard";
-import { CakeIllustration } from "@/components/CakeIllustration";
+import Image from "next/image";
 import { Reveal } from "@/components/Reveal";
 import { SectionTitle } from "@/components/SectionTitle";
 import { INGREDIENT_GUIDES } from "@/content/ingredients";
@@ -87,7 +87,15 @@ export default async function HomePage() {
             </form>
           </div>
           <div className="float-soft mx-auto hidden w-full max-w-sm overflow-hidden rounded-3xl border border-[var(--border)] shadow-[var(--shadow-lift)] lg:block">
-            <CakeIllustration title="Bánh bông lan kem" variant="layer" className="aspect-[16/10] w-full" />
+            <Image
+              src="/images/hero-banh-quy.webp"
+              alt="Khay bánh quy, muffin và bánh nướng mới ra lò"
+              width={1400}
+              height={933}
+              priority
+              sizes="(min-width: 1024px) 384px, 0px"
+              className="h-auto w-full"
+            />
           </div>
         </div>
       </section>
