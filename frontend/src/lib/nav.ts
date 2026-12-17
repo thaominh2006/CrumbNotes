@@ -13,6 +13,7 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/nguyen-lieu", label: "Nguyên liệu" },
   { href: "/video", label: "Video" },
   { href: "/meo-lam-banh", label: "Mẹo làm bánh" },
+  { href: "/gioi-thieu", label: "Giới thiệu" },
 ];
 
 export const FOOTER_EXPLORE: NavItem[] = [

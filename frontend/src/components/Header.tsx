@@ -74,7 +74,7 @@ export function Header() {
 
         <nav
           aria-label="Điều hướng chính"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-1 xl:flex"
         >
           {MAIN_NAV.map((item) => {
             const active = isActive(pathname, item.href);
@@ -119,7 +119,7 @@ export function Header() {
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
             onClick={() => setMenuOpenPath(menuOpen ? null : pathname)}
-            className={`${iconLinkClass} lg:hidden`}
+            className={`${iconLinkClass} xl:hidden`}
           >
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -130,7 +130,7 @@ export function Header() {
         <nav
           id="mobile-menu"
           aria-label="Menu di động"
-          className="page-enter border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 lg:hidden"
+          className="page-enter border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 xl:hidden"
         >
           <form
             method="get"
