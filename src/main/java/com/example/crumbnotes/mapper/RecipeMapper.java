@@ -36,6 +36,7 @@ public class RecipeMapper {
             .slug(recipe.getSlug())
             .description(recipe.getDescription())
             .thumbnailUrl(recipe.getThumbnailUrl())
+            .videoUrl(recipe.getVideoUrl())
             .origin(recipe.getOrigin())
             .difficulty(recipe.getDifficulty())
             .prepMinutes(recipe.getPrepMinutes())

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, Lora } from "next/font/google";
 import { PublicShell } from "@/components/PublicShell";
 import { PREFERENCES_INIT_SCRIPT } from "@/lib/reading-preferences";
 import { getMetadataBase } from "@/lib/site";
@@ -9,6 +9,13 @@ const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
   subsets: ["vietnamese", "latin"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["vietnamese", "latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -32,9 +39,12 @@ export default function RootLayout({
       lang="vi"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${beVietnamPro.variable} h-full`}
+      className={`${beVietnamPro.variable} ${lora.variable} h-full`}
     >
       <head>
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <script
           dangerouslySetInnerHTML={{ __html: PREFERENCES_INIT_SCRIPT }}
         />

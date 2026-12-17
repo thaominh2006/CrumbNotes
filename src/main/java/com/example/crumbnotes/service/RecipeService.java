@@ -11,6 +11,7 @@ import com.example.crumbnotes.exception.ResourceNotFoundException;
 import com.example.crumbnotes.mapper.RecipeMapper;
 import com.example.crumbnotes.repository.RecipeRepository;
 import jakarta.persistence.criteria.Join;
+import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -105,6 +106,25 @@ public class RecipeService {
 
         if (request.getNeedsOven() != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("needsOven"), request.getNeedsOven()));
+        }
+
+        if (Boolean.TRUE.equals(request.getHasVideo())) {
+            spec = spec.and((root, query, cb) -> cb.and(
+                cb.isNotNull(root.get("videoUrl")),
+                cb.notEqual(cb.trim(root.get("videoUrl")), "")
+            ));
+        }
+
+        if (request.getSlugs() != null && !request.getSlugs().isEmpty()) {
+            List<String> slugs = request.getSlugs().stream()
+                .filter(StringUtils::hasText)
+                .map(String::trim)
+                .toList();
+            if (slugs.isEmpty()) {
+                spec = spec.and((root, query, cb) -> cb.disjunction());
+            } else {
+                spec = spec.and((root, query, cb) -> root.get("slug").in(slugs));
+            }
         }
 
         return spec;

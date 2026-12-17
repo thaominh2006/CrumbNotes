@@ -193,3 +193,22 @@ export function formatDateTimeVi(value: string | null | undefined): string {
   const byType = new Map(parts.map((part) => [part.type, part.value]));
   return `${byType.get("day")}/${byType.get("month")}/${byType.get("year")} ${byType.get("hour")}:${byType.get("minute")}`;
 }
+
+/**
+ * Trích xuất mã video YouTube từ liên kết hợp lệ, trả về null nếu không nhận dạng được.
+ */
+export function extractYouTubeId(url: string | null | undefined): string | null {
+  const embed = extractYouTubeEmbedUrl(url);
+  if (!embed) {
+    return null;
+  }
+  return embed.split("/embed/")[1] ?? null;
+}
+
+/**
+ * Dựng địa chỉ ảnh xem trước của video YouTube.
+ */
+export function youTubeThumbnailUrl(url: string | null | undefined): string | null {
+  const id = extractYouTubeId(url);
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+}

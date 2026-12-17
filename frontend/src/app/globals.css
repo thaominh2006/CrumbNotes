@@ -35,6 +35,23 @@
   --success-text: #1e4d1c;
   --skeleton-strong: #ead9c6;
   --skeleton-soft: #f2e5d7;
+  --tone-rose: #f6dcd6;
+  --tone-rose-ink: #8a3b30;
+  --tone-butter: #faedc4;
+  --tone-butter-ink: #7a5a0c;
+  --tone-mint: #dcebd9;
+  --tone-mint-ink: #2f5a31;
+  --tone-cocoa: #e4cdbb;
+  --tone-cocoa-ink: #5a3420;
+  --art-cream: #fff3df;
+  --art-sponge: #f0c987;
+  --art-crust: #c8843f;
+  --art-choc: #5a3422;
+  --art-berry: #c4465a;
+  --art-leaf: #6f9a5b;
+  --art-plate: #f7ede0;
+  --shadow-soft: 0 1px 2px rgba(74, 46, 27, 0.06), 0 8px 24px rgba(74, 46, 27, 0.08);
+  --shadow-lift: 0 2px 4px rgba(74, 46, 27, 0.08), 0 16px 36px rgba(74, 46, 27, 0.14);
 }
 
 :root[data-font-size="normal"] {
@@ -83,6 +100,23 @@
   --success-text: #ccefd0;
   --skeleton-strong: #4a392e;
   --skeleton-soft: #362921;
+  --tone-rose: #3f2420;
+  --tone-rose-ink: #f2b8ad;
+  --tone-butter: #3d3217;
+  --tone-butter-ink: #f1d587;
+  --tone-mint: #1f3320;
+  --tone-mint-ink: #b9dfb6;
+  --tone-cocoa: #3a2a20;
+  --tone-cocoa-ink: #e8c7ad;
+  --art-cream: #4a3a2c;
+  --art-sponge: #d9a95f;
+  --art-crust: #b8742f;
+  --art-choc: #8a5a40;
+  --art-berry: #e0647a;
+  --art-leaf: #86b671;
+  --art-plate: #3a2c22;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -121,6 +155,23 @@
     --success-text: #ccefd0;
     --skeleton-strong: #4a392e;
     --skeleton-soft: #362921;
+    --tone-rose: #3f2420;
+    --tone-rose-ink: #f2b8ad;
+    --tone-butter: #3d3217;
+    --tone-butter-ink: #f1d587;
+    --tone-mint: #1f3320;
+    --tone-mint-ink: #b9dfb6;
+    --tone-cocoa: #3a2a20;
+    --tone-cocoa-ink: #e8c7ad;
+    --art-cream: #4a3a2c;
+    --art-sponge: #d9a95f;
+    --art-crust: #b8742f;
+    --art-choc: #8a5a40;
+    --art-berry: #e0647a;
+    --art-leaf: #86b671;
+    --art-plate: #3a2c22;
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.45);
   }
 }
 
@@ -128,6 +179,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-be-vietnam-pro);
+  --font-display: var(--font-lora);
 }
 
 html {
@@ -141,6 +193,12 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 *:focus-visible {
@@ -161,4 +219,166 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- Chuyển trang và hiệu ứng xuất hiện ---------- */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.page-enter {
+  /* Chỉ giữ trạng thái trước khi chạy (backwards) để sau hiệu ứng không còn transform,
+     tránh làm hỏng các phần tử position: fixed bên trong. */
+  animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.float-soft {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+.pop-in {
+  animation: pop-in 320ms ease-out backwards;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+.card-lift {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
+  box-shadow: var(--shadow-soft);
+}
+
+.card-lift:hover,
+.card-lift:focus-within {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+}
+
+.card-lift .card-media {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-lift:hover .card-media {
+  transform: scale(1.05);
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Bản in công thức ---------- */
+@media print {
+  :root {
+    font-size: 12pt;
+    --background: #ffffff;
+    --foreground: #000000;
+    --foreground-muted: #222222;
+    --border: #999999;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print,
+  header[role="banner"],
+  footer,
+  dialog {
+    display: none !important;
+  }
+
+  .page-enter,
+  .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  article {
+    box-shadow: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+}
+
+.print-only {
+  display: none;
 }

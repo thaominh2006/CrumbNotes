@@ -9,7 +9,7 @@ export default function NotFoundPage() {
       <p className="text-base font-semibold uppercase tracking-wide text-[var(--accent-text)]">
         Lỗi 404
       </p>
-      <h1 className="mt-2 text-3xl font-bold text-[var(--foreground)] sm:text-4xl">
+      <h1 className="font-display mt-2 text-3xl font-bold text-[var(--foreground)] sm:text-4xl">
         Không tìm thấy trang hoặc công thức
       </h1>
       <p className="mt-3 max-w-xl text-base text-[var(--foreground-muted)]">

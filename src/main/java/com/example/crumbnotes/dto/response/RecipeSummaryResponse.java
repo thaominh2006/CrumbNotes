@@ -29,6 +29,11 @@ public class RecipeSummaryResponse {
 
     private String thumbnailUrl;
 
+    /**
+     * Đường dẫn video hướng dẫn, null nếu công thức chưa có video.
+     */
+    private String videoUrl;
+
     private RecipeOrigin origin;
 
     private Difficulty difficulty;

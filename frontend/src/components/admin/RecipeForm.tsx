@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   useTransition,
@@ -180,6 +181,151 @@ export function RecipeForm({
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const isTagComposingRef = useRef(false);
+  const isSavingRef = useRef(false);
+
+  const snapshot = JSON.stringify({
+    title,
+    slug,
+    description,
+    origin,
+    difficulty,
+    prepMinutes,
+    bakeMinutes,
+    baseServings,
+    needsOven,
+    videoUrl,
+    thumbnailUrl,
+    status,
+    categories: [...selectedCategoryIds].sort((a, b) => a - b),
+    tags,
+    ingredients: ingredients.map((row) => [
+      row.ingredientName,
+      row.amount,
+      row.unit,
+      row.note,
+      row.groupName,
+    ]),
+    steps: steps.map((row) => [
+      row.content,
+      row.imageUrl,
+      row.videoStartSecond,
+      row.timerSeconds,
+    ]),
+  });
+  const [initialSnapshot] = useState(snapshot);
+  const isDirty = snapshot !== initialSnapshot;
+
+  useEffect(() => {
+    if (!isDirty) {
+      return;
+    }
+
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      if (isSavingRef.current) {
+        return;
+      }
+      event.preventDefault();
+      event.returnValue = "";
+    }
+
+    function handleClick(event: MouseEvent) {
+      if (isSavingRef.current || event.defaultPrevented) {
+        return;
+      }
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      const anchor = target.closest("a");
+      if (!anchor || anchor.target === "_blank") {
+        return;
+      }
+      const rawHref = anchor.getAttribute("href");
+      if (!rawHref || rawHref.startsWith("#")) {
+        return;
+      }
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname &&
+        url.search === window.location.search
+      ) {
+        return;
+      }
+      const confirmed = window.confirm(
+        "Bạn có thay đổi chưa lưu. Rời khỏi trang này sẽ mất các thay đổi đó. Vẫn rời khỏi?"
+      );
+      if (!confirmed) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    document.addEventListener("click", handleClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      document.removeEventListener("click", handleClick, true);
+    };
+  }, [isDirty]);
+
+  const filledIngredientCount = ingredients.filter((row) =>
+    row.ingredientName.trim()
+  ).length;
+  const filledStepCount = steps.filter((row) => row.content.trim()).length;
+  const requiredChecks = [
+    { ok: title.trim().length > 0, label: "Có tiêu đề" },
+    {
+      ok: filledIngredientCount > 0,
+      label: "Có ít nhất 1 nguyên liệu (bắt buộc để đăng)",
+    },
+    {
+      ok: filledStepCount > 0,
+      label: "Có ít nhất 1 bước thực hiện (bắt buộc để đăng)",
+    },
+  ];
+  const recommendedChecks = [
+    { ok: thumbnailUrl.trim().length > 0, label: "Có ảnh đại diện" },
+    {
+      ok: description.trim().length >= 30,
+      label: "Mô tả có ít nhất 30 ký tự",
+    },
+    {
+      ok: selectedCategoryIds.length > 0,
+      label: "Thuộc ít nhất 1 danh mục",
+    },
+    {
+      ok: (Number(prepMinutes) || 0) + (Number(bakeMinutes) || 0) > 0,
+      label: "Có thời gian chuẩn bị hoặc nướng lớn hơn 0",
+    },
+    { ok: tags.length > 0, label: "Có ít nhất 1 thẻ" },
+    {
+      ok: filledIngredientCount >= 3,
+      label: "Có từ 3 nguyên liệu trở lên",
+    },
+    { ok: filledStepCount >= 3, label: "Có từ 3 bước trở lên" },
+  ];
+  const optionalChecks = [
+    {
+      ok: videoUrl.trim().length > 0,
+      label: "Có video hướng dẫn (không bắt buộc)",
+    },
+    {
+      ok: steps.some((row) => row.timerSeconds.trim().length > 0),
+      label: "Có ít nhất một bước đặt gợi ý hẹn giờ (không bắt buộc)",
+    },
+  ];
+  const missingRequired = requiredChecks.filter((item) => !item.ok);
+  const missingRecommended = recommendedChecks.filter((item) => !item.ok);
 
   const fetchIngredientSuggestions = useCallback(async (keyword: string) => {
     const result = await searchIngredientsAction(keyword);
@@ -596,12 +742,25 @@ export function RecipeForm({
       return;
     }
 
+    if (status === "PUBLISHED" && missingRecommended.length > 0) {
+      const confirmed = window.confirm(
+        `Công thức còn ${missingRecommended.length} mục nên bổ sung trước khi đăng:\n- ${missingRecommended
+          .map((item) => item.label)
+          .join("\n- ")}\n\nVẫn lưu và đăng công thức này?`
+      );
+      if (!confirmed) {
+        return;
+      }
+    }
+
+    isSavingRef.current = true;
     startTransition(async () => {
       const result = await saveRecipeAction(
         mode === "edit" && initialRecipe ? initialRecipe.id : null,
         payload
       );
       if (!result.ok) {
+        isSavingRef.current = false;
         showErrors([result.message ?? "Không thể lưu công thức"]);
       }
     });
@@ -1344,6 +1503,58 @@ export function RecipeForm({
             ))}
           </div>
         )}
+      </section>
+
+      <section
+        aria-labelledby="publish-check-heading"
+        className="space-y-4 rounded-2xl border border-[#e4d4c2] bg-white p-5 shadow-sm sm:p-6"
+      >
+        <div>
+          <h2
+            id="publish-check-heading"
+            className="text-xl font-bold text-[#2a1e17]"
+          >
+            Kiểm tra trước khi đăng
+          </h2>
+          <p className="mt-1 text-base text-[#5c4638]">
+            {missingRequired.length === 0 && missingRecommended.length === 0
+              ? "Công thức đã đầy đủ các mục nên có."
+              : `Còn ${missingRequired.length} mục bắt buộc và ${missingRecommended.length} mục nên bổ sung.`}
+            {isDirty ? " Bạn có thay đổi chưa lưu." : ""}
+          </p>
+        </div>
+
+        <ul className="space-y-1.5 text-base">
+          {[
+            ...requiredChecks.map((item) => ({ ...item, kind: "required" })),
+            ...recommendedChecks.map((item) => ({ ...item, kind: "recommended" })),
+            ...optionalChecks.map((item) => ({ ...item, kind: "optional" })),
+          ].map((item) => (
+            <li
+              key={item.label}
+              className={
+                item.ok
+                  ? "text-[#1e4d1c]"
+                  : item.kind === "required"
+                    ? "font-semibold text-[#7a1e12]"
+                    : item.kind === "recommended"
+                      ? "text-[#7a4a0a]"
+                      : "text-[#5c4638]"
+              }
+            >
+              <span className="mr-2 inline-block min-w-[4.5rem] font-semibold">
+                {item.ok
+                  ? "[Đạt]"
+                  : item.kind === "required"
+                    ? "[Thiếu]"
+                    : item.kind === "recommended"
+                      ? "[Nên có]"
+                      : "[Tùy chọn]"}
+              </span>
+              {item.label}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl border border-[#e4d4c2] bg-white p-5 shadow-sm sm:flex-row sm:items-end sm:justify-between sm:p-6">

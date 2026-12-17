@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getRecipes } from "@/lib/api";
+import { INGREDIENT_GUIDES } from "@/content/ingredients";
+import { TIP_ARTICLES } from "@/content/tips";
 import { buildAbsoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +16,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: buildAbsoluteUrl("/") },
     { url: buildAbsoluteUrl("/cong-thuc") },
+    { url: buildAbsoluteUrl("/nguyen-lieu") },
+    { url: buildAbsoluteUrl("/meo-lam-banh") },
+    { url: buildAbsoluteUrl("/video") },
+    { url: buildAbsoluteUrl("/gioi-thieu") },
+    { url: buildAbsoluteUrl("/lien-he") },
+    ...INGREDIENT_GUIDES.map((item) => ({
+      url: buildAbsoluteUrl(`/nguyen-lieu/${item.slug}`),
+    })),
+    ...TIP_ARTICLES.map((item) => ({
+      url: buildAbsoluteUrl(`/meo-lam-banh/${item.slug}`),
+    })),
   ];
 
   try {

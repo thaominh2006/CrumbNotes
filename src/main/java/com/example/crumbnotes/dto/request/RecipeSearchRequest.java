@@ -4,6 +4,8 @@ import com.example.crumbnotes.entity.enums.Difficulty;
 import com.example.crumbnotes.entity.enums.RecipeOrigin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -39,6 +41,17 @@ public class RecipeSearchRequest {
     private Integer maxMinutes;
 
     private Boolean needsOven;
+
+    /**
+     * Khi là true, chỉ trả về các công thức có video hướng dẫn.
+     */
+    private Boolean hasVideo;
+
+    /**
+     * Danh sách slug cần lấy (phục vụ trang yêu thích), tối đa 50 phần tử.
+     */
+    @Size(max = 50, message = "Chỉ được lấy tối đa 50 công thức theo danh sách slug")
+    private List<String> slugs;
 
     /**
      * Chỉ số trang bắt đầu từ 0.

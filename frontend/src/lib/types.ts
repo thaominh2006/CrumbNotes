@@ -26,6 +26,7 @@ export interface RecipeSummary {
   slug: string;
   description: string | null;
   thumbnailUrl: string | null;
+  videoUrl: string | null;
   origin: RecipeOrigin;
   difficulty: Difficulty;
   prepMinutes: number;
@@ -95,6 +96,8 @@ export interface RecipeSearchQuery {
   difficulty?: string;
   maxMinutes?: string;
   needsOven?: string;
+  hasVideo?: string;
+  slugs?: string[];
   page?: string;
   size?: string;
 }

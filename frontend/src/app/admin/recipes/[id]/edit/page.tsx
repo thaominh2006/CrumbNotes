@@ -77,12 +77,21 @@ export default async function EditRecipePage({ params }: EditRecipePageProps) {
           </p>
         </div>
 
-        <Link
-          href="/admin"
-          className="inline-flex min-h-[44px] items-center rounded-xl border border-[#cfb89e] bg-white px-4 py-2 text-base font-medium text-[#2a1e17] hover:bg-[#f5ebe0]"
-        >
-          Quay lại danh sách
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href={`/admin/recipes/${recipeResult.data.id}/preview`}
+            target="_blank"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[#8b3e13] px-4 py-2 text-base font-semibold text-white hover:bg-[#6f300d]"
+          >
+            Xem trước (bản đã lưu)
+          </Link>
+          <Link
+            href="/admin"
+            className="inline-flex min-h-[44px] items-center rounded-xl border border-[#cfb89e] bg-white px-4 py-2 text-base font-medium text-[#2a1e17] hover:bg-[#f5ebe0]"
+          >
+            Quay lại danh sách
+          </Link>
+        </div>
       </div>
 
       {!categoriesResult.ok ? (

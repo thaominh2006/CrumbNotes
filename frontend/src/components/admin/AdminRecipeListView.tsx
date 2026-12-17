@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import {
   deleteRecipeAction,
+  duplicateRecipeAction,
   updateRecipeStatusAction,
 } from "@/lib/admin-actions";
 import type { AdminRecipeSummary } from "@/lib/admin-types";
@@ -64,6 +65,19 @@ export function AdminRecipeListView({ recipes }: AdminRecipeListViewProps) {
         message: result.message ?? "Đã đăng công thức",
       });
       router.refresh();
+    });
+  }
+
+  function handleDuplicate(recipe: AdminRecipeSummary) {
+    setFeedback(null);
+    startTransition(async () => {
+      const result = await duplicateRecipeAction(recipe.id);
+      if (result && !result.ok) {
+        setFeedback({
+          ok: false,
+          message: result.message ?? "Không thể nhân bản công thức",
+        });
+      }
     });
   }
 
@@ -192,6 +206,23 @@ export function AdminRecipeListView({ recipes }: AdminRecipeListViewProps) {
                       Sửa
                     </Link>
 
+                    <Link
+                      href={`/admin/recipes/${recipe.id}/preview`}
+                      target="_blank"
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-[#cfb89e] bg-white px-3.5 py-2 text-sm font-semibold text-[#2a1e17] transition-colors hover:bg-[#f5ebe0]"
+                    >
+                      Xem trước
+                    </Link>
+
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => handleDuplicate(recipe)}
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-[#cfb89e] bg-white px-3.5 py-2 text-sm font-semibold text-[#2a1e17] transition-colors hover:bg-[#f5ebe0] disabled:opacity-50"
+                    >
+                      Nhân bản
+                    </button>
+
                     {recipe.status === "DRAFT" ? (
                       <button
                         type="button"
@@ -282,6 +313,23 @@ export function AdminRecipeListView({ recipes }: AdminRecipeListViewProps) {
               >
                 Sửa
               </Link>
+
+              <Link
+                href={`/admin/recipes/${recipe.id}/preview`}
+                target="_blank"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg border border-[#cfb89e] bg-white px-3.5 py-2 text-sm font-semibold text-[#2a1e17] hover:bg-[#f5ebe0]"
+              >
+                Xem trước
+              </Link>
+
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => handleDuplicate(recipe)}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg border border-[#cfb89e] bg-white px-3.5 py-2 text-sm font-semibold text-[#2a1e17] hover:bg-[#f5ebe0] disabled:opacity-50"
+              >
+                Nhân bản
+              </button>
 
               {recipe.status === "DRAFT" ? (
                 <button

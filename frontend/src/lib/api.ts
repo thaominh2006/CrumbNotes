@@ -103,6 +103,12 @@ export async function getRecipes(
   if (query.needsOven?.trim()) {
     searchParams.set("needsOven", query.needsOven.trim());
   }
+  if (query.hasVideo?.trim()) {
+    searchParams.set("hasVideo", query.hasVideo.trim());
+  }
+  if (query.slugs && query.slugs.length > 0) {
+    searchParams.set("slugs", query.slugs.slice(0, 50).join(","));
+  }
   if (query.page?.trim()) {
     searchParams.set("page", query.page.trim());
   }

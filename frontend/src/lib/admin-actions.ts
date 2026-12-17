@@ -8,6 +8,7 @@ import {
   deleteAdminCategory,
   deleteAdminRecipe,
   getAdminIngredients,
+  getAdminRecipeById,
   loginAdmin,
   updateAdminCategory,
   updateAdminRecipe,
@@ -129,6 +130,68 @@ export async function deleteRecipeAction(
     ok: true,
     message: "Đã xóa công thức thành công",
   };
+}
+
+/**
+ * Nhân bản một công thức thành bản nháp mới (tiêu đề thêm "(bản sao)") rồi chuyển đến trang chỉnh sửa bản mới.
+ */
+export async function duplicateRecipeAction(
+  id: number
+): Promise<AdminActionResult> {
+  await ensureAuthenticatedOrRedirect();
+
+  const source = await getAdminRecipeById(String(id));
+  if (!source.ok) {
+    await handleUnauthorizedIfNeeded(source.status);
+    return { ok: false, message: source.message };
+  }
+
+  const recipe = source.data;
+  const suffix = " (bản sao)";
+  const baseTitle = recipe.title.slice(0, 200 - suffix.length);
+
+  const payload: RecipeUpsertPayload = {
+    title: `${baseTitle}${suffix}`,
+    slug: null,
+    description: recipe.description,
+    origin: recipe.origin,
+    difficulty: recipe.difficulty,
+    prepMinutes: recipe.prepMinutes,
+    bakeMinutes: recipe.bakeMinutes,
+    baseServings: recipe.baseServings,
+    needsOven: recipe.needsOven,
+    thumbnailUrl: recipe.thumbnailUrl,
+    videoUrl: recipe.videoUrl,
+    status: "DRAFT",
+    categoryIds: recipe.categoryIds,
+    tagNames: recipe.tagNames,
+    ingredients: [...recipe.ingredients]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((item) => ({
+        ingredientName: item.ingredientName,
+        amount: item.amount,
+        unit: item.unit,
+        note: item.note,
+        groupName: item.groupName,
+      })),
+    steps: [...recipe.steps]
+      .sort((a, b) => a.stepOrder - b.stepOrder)
+      .map((step) => ({
+        content: step.content,
+        imageUrl: step.imageUrl,
+        videoStartSecond: step.videoStartSecond,
+        timerSeconds: step.timerSeconds,
+      })),
+  };
+
+  const created = await createAdminRecipe(payload);
+  if (!created.ok) {
+    await handleUnauthorizedIfNeeded(created.status);
+    return { ok: false, message: created.message };
+  }
+
+  revalidatePath("/admin");
+  redirect(`/admin/recipes/${created.data.id}/edit`);
 }
 
 /**

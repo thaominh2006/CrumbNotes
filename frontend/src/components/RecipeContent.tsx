@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { AddToShoppingList } from "@/components/AddToShoppingList";
 import { CookingMode } from "@/components/CookingMode";
 import type { IngredientGroup } from "@/components/CookingMode";
 import { RunningTimersBar } from "@/components/RunningTimersBar";
@@ -168,7 +169,7 @@ export function RecipeContent({ recipe }: RecipeContentProps) {
       </div>
 
       {recipe.steps.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-accent)] bg-[var(--surface-muted)] p-4 shadow-sm sm:px-6 sm:py-5">
+        <div className="no-print flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-accent)] bg-[var(--surface-muted)] p-4 shadow-sm sm:px-6 sm:py-5">
           <div>
             <p className="text-base font-bold text-[var(--foreground)]">
               Chế độ nấu từng bước
@@ -190,13 +191,14 @@ export function RecipeContent({ recipe }: RecipeContentProps) {
 
       {/* Khối nguyên liệu với bộ chỉnh khẩu phần */}
       <section
+        id="nguyen-lieu"
         aria-labelledby="ingredients-heading"
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
+        className="scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--divider-soft)] pb-4">
           <h2
             id="ingredients-heading"
-            className="text-xl font-bold text-[var(--foreground)] sm:text-2xl"
+            className="font-display text-xl font-bold text-[var(--foreground)] sm:text-2xl"
           >
             Nguyên liệu
           </h2>
@@ -280,17 +282,22 @@ export function RecipeContent({ recipe }: RecipeContentProps) {
             ))}
           </div>
         )}
+
+        <div className="mt-6 border-t border-[var(--divider-soft)] pt-5">
+          <AddToShoppingList recipe={recipe} servings={servings} />
+        </div>
       </section>
 
       {/* Khối video hướng dẫn nếu có */}
       {recipe.videoUrl ? (
         <section
+          id="video"
           aria-labelledby="video-heading"
-          className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
+          className="no-print scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
         >
           <h2
             id="video-heading"
-            className="mb-4 text-xl font-bold text-[var(--foreground)] sm:text-2xl"
+            className="mb-4 font-display text-xl font-bold text-[var(--foreground)] sm:text-2xl"
           >
             Video hướng dẫn
           </h2>
@@ -335,12 +342,13 @@ export function RecipeContent({ recipe }: RecipeContentProps) {
 
       {/* Khối các bước thực hiện */}
       <section
+        id="cac-buoc"
         aria-labelledby="steps-heading"
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
+        className="scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7"
       >
         <h2
           id="steps-heading"
-          className="mb-5 text-xl font-bold text-[var(--foreground)] sm:text-2xl"
+          className="mb-5 font-display text-xl font-bold text-[var(--foreground)] sm:text-2xl"
         >
           Các bước thực hiện
         </h2>
@@ -370,7 +378,7 @@ export function RecipeContent({ recipe }: RecipeContentProps) {
                       Bước {step.stepOrder}
                     </h3>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="no-print flex flex-wrap items-center gap-2">
                       {step.timerSeconds !== null && step.timerSeconds > 0 ? (
                         <>
                           <span className="inline-flex min-h-[36px] items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-sm font-medium text-[var(--foreground-muted)]">
